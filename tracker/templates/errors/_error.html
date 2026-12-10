@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ error_title }}{% endblock %}
+{% block heading %}{{ error_title }}{% endblock %}
+{% block content %}
+<div class="card app-card app-form-card">
+  <div class="card-body">
+    <p class="mb-3">{{ error_text }}</p>
+    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('main.index') }}">Back to dashboard</a>
+  </div>
+</div>
+{% endblock %}

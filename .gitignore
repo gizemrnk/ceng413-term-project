@@ -1,0 +1,37 @@
+# Environment files (never commit secrets). The secret-free example is allowed.
+.env
+.env.*
+!.env.example
+.local.env
+*.local.env
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python caches and build output
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Tool caches and reports
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# Local VibeHub context, bootstrap cache and pack cache (per developer)
+.vibehub/
+
+# Editors and OS files
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db

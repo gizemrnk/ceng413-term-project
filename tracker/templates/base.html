@@ -1,0 +1,58 @@
+{%- from "partials/_macros.html" import icon -%}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Tracker{% endblock %} · CENG413 Tracker</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap-5.3.9/css/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+<div class="app-shell">
+  {% include "partials/_sidebar.html" %}
+
+  <div class="app-main">
+    <header class="app-topbar">
+      <button class="btn btn-sm btn-outline-secondary d-lg-none" type="button"
+              data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar"
+              aria-label="Open navigation">{{ icon("menu") }}</button>
+      <div class="app-topbar-title">
+        <h1 class="h5 mb-0">{% block heading %}{% endblock %}</h1>
+        {% block subheading %}{% endblock %}
+      </div>
+      <div class="ms-auto d-flex gap-2">{% block actions %}{% endblock %}</div>
+    </header>
+
+    <main class="app-content">
+      {% if missing_settings %}
+        <div class="alert alert-warning d-flex align-items-start gap-2" role="alert">
+          {{ icon("alert") }}
+          <div>
+            <strong>Configuration incomplete.</strong>
+            Missing setting{{ "s" if missing_settings|length > 1 }}: {{ missing_settings|join(", ") }}.
+            Viewing still works where possible; creating and editing are disabled until the
+            settings are added in VibeHub.
+          </div>
+        </div>
+      {% endif %}
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ 'success' if category == 'success' else 'info' }} alert-dismissible fade show" role="status">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="app-footer">CENG413 Term Project · Requirements, Sprints and Tests Tracker</footer>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='vendor/bootstrap-5.3.9/js/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

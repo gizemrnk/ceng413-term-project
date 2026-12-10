@@ -1,0 +1,7 @@
+{% extends "errors/_error.html" %}
+{% set error_title = "Temporarily unavailable" %}
+{% if reason == "configuration" %}
+  {% set error_text = "This action is disabled because the application is not fully configured. Missing settings must be added in VibeHub before data can be created or changed." %}
+{% else %}
+  {% set error_text = "The database cannot be reached right now. Please try again in a moment." %}
+{% endif %}

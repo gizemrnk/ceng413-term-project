@@ -1,0 +1,92 @@
+/* Project Management Dashboard theme on top of Bootstrap 5.3 (self-hosted). */
+:root {
+  --app-sidebar-width: 240px;
+  --app-sidebar-bg: #1f2937;
+  --app-sidebar-fg: #d1d5db;
+  --app-sidebar-active: #374151;
+  --app-accent: #2563eb;
+  --app-surface: #f5f6f8;
+  --app-border: #e5e7eb;
+  --app-muted: #6b7280;
+  --bs-primary: #2563eb;
+  --bs-primary-rgb: 37, 99, 235;
+  --bs-link-color: #2563eb;
+  --bs-link-color-rgb: 37, 99, 235;
+}
+
+body {
+  background: var(--app-surface);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+.app-shell { display: flex; min-height: 100vh; }
+.app-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+/* Sidebar: offcanvas below lg, fixed column from lg up. */
+.app-sidebar { background: var(--app-sidebar-bg); color: var(--app-sidebar-fg); }
+@media (min-width: 992px) {
+  .app-sidebar {
+    /* Bootstrap makes .offcanvas-lg transparent from lg up; keep the dark panel. */
+    background: var(--app-sidebar-bg) !important;
+    width: var(--app-sidebar-width);
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+  }
+}
+.app-sidebar .offcanvas-header { color: #fff; }
+.app-brand {
+  display: flex; align-items: center; gap: .75rem;
+  padding: 1.25rem 1rem; color: #fff; text-decoration: none;
+  border-bottom: 1px solid rgba(255, 255, 255, .08);
+}
+.app-brand-mark {
+  display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem;
+  border-radius: .5rem; background: var(--app-accent); font-weight: 700; font-size: .85rem;
+}
+.app-nav { padding: .75rem .5rem; gap: .125rem; }
+.app-nav .nav-link {
+  display: flex; align-items: center; gap: .625rem;
+  color: var(--app-sidebar-fg); border-radius: .375rem; padding: .5rem .75rem;
+}
+.app-nav .nav-link:hover { background: var(--app-sidebar-active); color: #fff; }
+.app-nav .nav-link.active { background: var(--app-accent); color: #fff; }
+.app-nav .nav-link.disabled { color: #6b7280; }
+.app-soon { background: #374151; color: #9ca3af; font-weight: 500; }
+.app-sidebar .app-muted { color: #9ca3af; }
+
+.app-topbar {
+  display: flex; align-items: center; gap: .75rem;
+  padding: 1rem 1.5rem; background: #fff; border-bottom: 1px solid var(--app-border);
+}
+.app-topbar-title { min-width: 0; }
+.app-content { flex: 1; padding: 1.5rem; }
+.app-footer { padding: 1rem 1.5rem; font-size: .8rem; color: var(--app-muted); }
+
+.app-card { border: 1px solid var(--app-border); box-shadow: 0 1px 2px rgba(0, 0, 0, .03); }
+.app-card .table { --bs-table-bg: transparent; }
+.app-card .table thead th {
+  font-size: .75rem; text-transform: uppercase; letter-spacing: .03em;
+  color: var(--app-muted); font-weight: 600; background: #fafafa;
+}
+.app-form-card { max-width: 760px; }
+.app-metric { font-size: 2rem; font-weight: 700; line-height: 1.2; }
+.app-muted { color: var(--app-muted); }
+.app-empty { padding: 2rem 1rem; }
+.app-truncate { max-width: 28rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app-prewrap { white-space: pre-wrap; }
+.app-row-archived td { color: var(--app-muted); }
+.app-icon { flex-shrink: 0; vertical-align: -0.125em; }
+
+/* Status indicator: coloured dot + label. */
+.app-status { display: inline-flex; align-items: center; gap: .375rem; font-size: .8rem; white-space: nowrap; }
+.app-status-dot { width: .5rem; height: .5rem; border-radius: 50%; background: var(--app-muted); }
+.app-status-success .app-status-dot { background: #16a34a; }
+.app-status-danger .app-status-dot { background: #dc2626; }
+.app-status-warning .app-status-dot { background: #d97706; }
+
+@media (max-width: 575.98px) {
+  .app-content { padding: 1rem; }
+  .app-topbar { padding: .75rem 1rem; }
+}

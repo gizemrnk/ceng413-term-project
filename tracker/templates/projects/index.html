@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import icon, status_badge, empty_state %}
+{% block title %}Projects{% endblock %}
+{% block heading %}Projects{% endblock %}
+{% block actions %}
+  {% if write_enabled %}
+    <a class="btn btn-primary btn-sm" href="{{ url_for('projects.create') }}">{{ icon("plus") }} New project</a>
+  {% endif %}
+{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-end mb-3">
+  {% if show_archived %}
+    <a class="small" href="{{ url_for('projects.index') }}">Hide archived projects</a>
+  {% else %}
+    <a class="small" href="{{ url_for('projects.index', archived=1) }}">Show archived projects</a>
+  {% endif %}
+</div>
+
+<div class="card app-card">
+  {% if projects %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr><th>Name</th><th>Description</th><th>Epics</th><th>Requirements</th><th>Status</th><th class="text-end">Actions</th></tr>
+        </thead>
+        <tbody>
+        {% for project in projects %}
+          <tr class="{{ 'app-row-archived' if project.is_archived }}">
+            <td class="fw-semibold">{{ project.name }}</td>
+            <td class="app-muted app-truncate">{{ project.description or "" }}</td>
+            <td>{{ project.epics|length }}</td>
+            <td><a href="{{ url_for('requirements.index', project=project.id) }}">{{ project.requirements|length }}</a></td>
+            <td>{{ status_badge("Archived", "secondary") if project.is_archived else status_badge("Active", "success") }}</td>
+            <td class="text-end text-nowrap">
+              {% if confirm_form %}
+                {% if project.is_archived %}
+                  <form class="d-inline" method="post" action="{{ url_for('projects.restore', project_id=project.id) }}">
+                    {{ confirm_form.hidden_tag() }}
+                    <button class="btn btn-outline-secondary btn-sm" type="submit">Restore</button>
+                  </form>
+                {% else %}
+                  <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('projects.edit', project_id=project.id) }}">Edit</a>
+                  <form class="d-inline" method="post" action="{{ url_for('projects.archive', project_id=project.id) }}"
+                        data-confirm="Archive &quot;{{ project.name }}&quot;? It becomes read-only and is hidden from lists.">
+                    {{ confirm_form.hidden_tag() }}
+                    <button class="btn btn-outline-danger btn-sm" type="submit">Archive</button>
+                  </form>
+                {% endif %}
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="card-body">
+      {{ empty_state("No projects", "Projects group epics, requirements, sprints and tests.",
+                     url_for("projects.create") if write_enabled else None, "Create the first project") }}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

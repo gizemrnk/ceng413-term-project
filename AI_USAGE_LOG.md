@@ -1,0 +1,52 @@
+# AI usage log
+
+Course rule: for every AI-assisted task record the tool, the task, what a human
+reviewed or changed, and real mistakes the AI made. Every AI-generated change
+goes through the same CI checks as hand-written code. Newest entries at the
+bottom.
+
+## 2026-12-10 · First release (team member 1: Gizem Örnek)
+
+**Tool:** Claude Code (Anthropic), working in the local repository through the
+Claude desktop app; VibeHub guidance read through the VibeHub MCP connector.
+
+| Task | AI output | Human review / decisions |
+|---|---|---|
+| Requirements analysis of the TermProject brief | Summary of roles, feature blocks, status rules, engineering rules | Gizem confirmed scope: first release = foundation, DB, Docker, CI/CD, Projects, Requirements, minimal epic |
+| Architecture and implementation plan | Plan: layers, schema, folders, migration safety, CI | Gizem fixed the stack (Flask, not Node), chose Flask-WTF CSRF, AGENTS.md, ignoring `.vibehub/`, no `activity_log` table, Docker test database, and approved the plan; compared against the teacher's sample prompt (6 additions) |
+| Implementation | App factory, models + migration 0001, Projects, minimal Epics, Requirements, templates, guards, health probes, Dockerfile, Gunicorn config, CI workflow, tests, documentation | Pending: Gizem reviews every changed file before the first commit |
+
+### Mistakes made by the AI (found and fixed)
+
+1. **Wrong technology stack in the first plan.** The first plan proposed
+   Node.js/Fastify/React because the full development prompt had not been read
+   yet. Caught by the human; the plan was redone with Flask.
+2. **Form field collided with a model relationship.** The requirement form had a
+   field named `acceptance_criteria`; building the edit form from the model put
+   the relationship list into the text field and the edit page crashed
+   (`AttributeError`). Found by the tests; the field was renamed to `criteria`.
+3. **Search treated `%` and `_` as wildcards.** Searching for `%` matched every
+   requirement. Found by a test; LIKE wildcards are now escaped.
+4. **Write guard registered after CSRF.** Without `SECRET_KEY`, a POST raised a
+   500 error inside the CSRF check instead of the intended 503 page. Found by a
+   test; the guard now runs before CSRF validation.
+5. **Gunicorn 27 control socket.** The container logged a permission error
+   because Gunicorn tried to create `/.gunicorn` as the non-root user. Found in
+   the local container run; the control socket is now disabled.
+6. **Incorrect tests.** One test expected a foreign-key error at `commit()` while
+   the SQL ran immediately; another expected a `RuntimeError` that Flask-Migrate
+   turns into `SystemExit`. Both tests were corrected (the code was right).
+7. **Bandit `nosec` comments.** Explanations written after `# nosec` were
+   parsed as test IDs. Moved the explanations to their own comment lines.
+8. **Invisible sidebar on desktop.** Bootstrap's `offcanvas-lg` makes the
+   panel transparent from 992 px up, so the light sidebar text was almost
+   unreadable. Found in a browser check of the running container; the dark
+   background is now forced at that width.
+
+### Notes
+
+- `pip-audit` could not reach PyPI locally because of TLS inspection on the
+  network; it was run through the operating system certificate store instead
+  (README "Run the tests"). CI runs it normally.
+- No secrets were shared with the AI; local test databases use passwordless
+  connections bound to `127.0.0.1` only.

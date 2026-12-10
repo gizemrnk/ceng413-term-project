@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import field, empty_state %}
+{% block title %}New epic{% endblock %}
+{% block heading %}New epic{% endblock %}
+{% block subheading %}<p class="small app-muted mb-0">Minimal epic creation for requirements. The full Epic module comes in a later release.</p>{% endblock %}
+{% block content %}
+<div class="card app-card app-form-card">
+  <div class="card-body">
+    {% if form.project_id.choices %}
+      <form method="post" novalidate>
+        {{ form.hidden_tag() }}
+        {{ field(form.project_id) }}
+        {{ field(form.title, maxlength=200, autofocus=true) }}
+        {{ field(form.description, rows=3) }}
+        {{ field(form.priority) }}
+        <div class="d-flex gap-2">
+          <button class="btn btn-primary" type="submit">Create epic</button>
+          <a class="btn btn-outline-secondary" href="{{ url_for('requirements.index') }}">Cancel</a>
+        </div>
+      </form>
+    {% else %}
+      {{ empty_state("No active project", "An epic belongs to a project. Create a project first.",
+                     url_for("projects.create"), "New project") }}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

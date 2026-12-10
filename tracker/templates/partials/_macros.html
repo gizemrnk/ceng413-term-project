@@ -1,0 +1,46 @@
+{# Shared UI building blocks. Later modules (Epic, Sprint, Test Case, Test Run)
+   should reuse these instead of writing their own markup. #}
+
+{% macro icon(name) -%}
+<svg class="app-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+{%- if name == "grid" -%}<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>
+{%- elif name == "folder" -%}<path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+{%- elif name == "layers" -%}<path d="M12 3 2 8l10 5 10-5z"/><path d="m2 16 10 5 10-5"/>
+{%- elif name == "list" -%}<path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>
+{%- elif name == "calendar" -%}<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>
+{%- elif name == "check" -%}<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>
+{%- elif name == "play" -%}<path d="M6 4l14 8-14 8z"/>
+{%- elif name == "menu" -%}<path d="M3 6h18M3 12h18M3 18h18"/>
+{%- elif name == "alert" -%}<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>
+{%- elif name == "plus" -%}<path d="M12 5v14M5 12h14"/>
+{%- endif -%}
+</svg>
+{%- endmacro %}
+
+{% macro priority_badge(priority) -%}
+<span class="badge {{ priority_badge_class(priority) }} text-capitalize">{{ priority }}</span>
+{%- endmacro %}
+
+{# Status indicator with a coloured dot. ``tone``: success, danger, warning, secondary. #}
+{% macro status_badge(label, tone="secondary") -%}
+<span class="app-status app-status-{{ tone }}"><span class="app-status-dot"></span>{{ label }}</span>
+{%- endmacro %}
+
+{% macro field(f, help=None) -%}
+<div class="mb-3">
+  {{ f.label(class="form-label") }}
+  {% set css = "form-select" if f.type == "SelectField" or f.type == "PrioritySelectField" else "form-control" %}
+  {{ f(class=css ~ (" is-invalid" if f.errors else ""), **kwargs) }}
+  {% if f.description or help %}<div class="form-text">{{ help or f.description }}</div>{% endif %}
+  {% for error in f.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+</div>
+{%- endmacro %}
+
+{% macro empty_state(title, text, action_url=None, action_label=None) -%}
+<div class="app-empty text-center">
+  <p class="fw-semibold mb-1">{{ title }}</p>
+  <p class="app-muted mb-3">{{ text }}</p>
+  {% if action_url %}<a class="btn btn-primary btn-sm" href="{{ action_url }}">{{ action_label }}</a>{% endif %}
+</div>
+{%- endmacro %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import field %}
+{% set title_text = "Edit project" if project else "New project" %}
+{% block title %}{{ title_text }}{% endblock %}
+{% block heading %}{{ title_text }}{% endblock %}
+{% block content %}
+<div class="card app-card app-form-card">
+  <div class="card-body">
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      {{ field(form.name, maxlength=120, autofocus=true) }}
+      {{ field(form.description, rows=4) }}
+      <div class="d-flex gap-2">
+        <button class="btn btn-primary" type="submit">{{ "Save changes" if project else "Create project" }}</button>
+        <a class="btn btn-outline-secondary" href="{{ url_for('projects.index') }}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

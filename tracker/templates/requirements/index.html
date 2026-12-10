@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import icon, priority_badge, status_badge, empty_state %}
+{% block title %}Requirements{% endblock %}
+{% block heading %}Functional requirements{% endblock %}
+{% block actions %}
+  {% if write_enabled and has_projects %}
+    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('epics.create') }}">{{ icon("plus") }} New epic</a>
+    <a class="btn btn-primary btn-sm" href="{{ url_for('requirements.create') }}">{{ icon("plus") }} New requirement</a>
+  {% endif %}
+{% endblock %}
+{% block content %}
+<form class="card app-card mb-3" method="get" action="{{ url_for('requirements.index') }}" role="search">
+  <div class="card-body row g-2 align-items-end">
+    <div class="col-12 col-md-3">{{ form.project.label(class="form-label small") }}{{ form.project(class="form-select form-select-sm", **{"data-filter-project": "1"}) }}</div>
+    <div class="col-12 col-md-3">{{ form.epic.label(class="form-label small") }}{{ form.epic(class="form-select form-select-sm") }}</div>
+    <div class="col-6 col-md-2">{{ form.priority.label(class="form-label small") }}{{ form.priority(class="form-select form-select-sm") }}</div>
+    <div class="col-6 col-md-2">{{ form.q.label(class="form-label small") }}{{ form.q(class="form-control form-control-sm", placeholder="Key or text") }}</div>
+    <div class="col-12 col-md-2 d-flex gap-2">
+      <button class="btn btn-sm btn-primary flex-fill" type="submit">Filter</button>
+      {% if filtered %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('requirements.index') }}">Reset</a>{% endif %}
+    </div>
+  </div>
+</form>
+
+<div class="card app-card">
+  {% if requirements %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr><th>Key</th><th>Title</th><th>Epic</th><th>Project</th><th>Priority</th><th>Criteria</th><th>Test status</th></tr>
+        </thead>
+        <tbody>
+        {% for r in requirements %}
+          <tr>
+            <td class="text-nowrap"><a href="{{ url_for('requirements.detail', requirement_id=r.id) }}">{{ r.key }}</a></td>
+            <td>{{ r.title }}</td>
+            <td class="app-muted text-nowrap">{{ r.epic.key }}</td>
+            <td class="app-muted">{{ r.project.name }}</td>
+            <td>{{ priority_badge(r.priority) }}</td>
+            <td>{{ r.acceptance_criteria|length }}</td>
+            <td>{{ status_badge("No tests" if not r.test_cases else "Linked tests: " ~ r.test_cases|length) }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% elif filtered %}
+    <div class="card-body">{{ empty_state("No matching requirements", "Try other filters.") }}</div>
+  {% else %}
+    <div class="card-body">
+      {{ empty_state("No requirements yet", "Requirements belong to an epic inside a project.",
+                     url_for("requirements.create") if write_enabled and has_projects else None, "New requirement") }}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

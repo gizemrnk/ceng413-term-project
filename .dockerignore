@@ -1,0 +1,47 @@
+# Only the files the Dockerfile copies are needed in the build context.
+
+# Version control and CI
+.git
+.gitignore
+.github
+
+# Environment and secret files
+.env
+.env.*
+.local.env
+*.local.env
+
+# Local VibeHub context, bootstrap and pack cache (and any samples)
+.vibehub/
+
+# Virtual environments and caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# Tests, documentation and development-only files
+tests/
+docs/
+*.md
+requirements-dev.in
+requirements-dev.txt
+requirements.in
+pyproject.toml
+.secrets.baseline
+Dockerfile
+.dockerignore
+
+# Editors and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

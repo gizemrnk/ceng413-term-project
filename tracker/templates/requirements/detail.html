@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import priority_badge, status_badge %}
+{% block title %}{{ requirement.key }}{% endblock %}
+{% block heading %}{{ requirement.key }} · {{ requirement.title }}{% endblock %}
+{% block subheading %}
+<nav aria-label="Traceability" class="small app-muted">
+  {{ requirement.project.name }} › {{ requirement.epic.key }} {{ requirement.epic.title }} › {{ requirement.key }}
+</nav>
+{% endblock %}
+{% block actions %}
+  {% if write_enabled and not requirement.project.is_archived %}
+    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('requirements.edit', requirement_id=requirement.id) }}">Edit</a>
+  {% endif %}
+{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-12 col-xl-8">
+    <div class="card app-card mb-3">
+      <div class="card-body">
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          {{ priority_badge(requirement.priority) }}
+          {{ status_badge("No tests") if not requirement.test_cases else status_badge("Linked tests: " ~ requirement.test_cases|length) }}
+        </div>
+        <h2 class="h6">Description</h2>
+        <p class="app-prewrap">{{ requirement.description or "No description." }}</p>
+      </div>
+    </div>
+    <div class="card app-card">
+      <div class="card-header bg-transparent fw-semibold">Acceptance criteria</div>
+      {% if requirement.acceptance_criteria %}
+        <ol class="list-group list-group-flush list-group-numbered">
+          {% for c in requirement.acceptance_criteria %}<li class="list-group-item">{{ c.text }}</li>{% endfor %}
+        </ol>
+      {% else %}
+        <div class="card-body app-muted">No acceptance criteria yet.</div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-12 col-xl-4">
+    <div class="card app-card mb-3">
+      <div class="card-header bg-transparent fw-semibold">Linked test cases</div>
+      {% if requirement.test_cases %}
+        <ul class="list-group list-group-flush">
+          {% for tc in requirement.test_cases %}<li class="list-group-item">{{ tc.key }} · {{ tc.title }}</li>{% endfor %}
+        </ul>
+      {% else %}
+        <div class="card-body app-muted small">No test cases are linked yet. Test cases arrive with the Test Case module.</div>
+      {% endif %}
+    </div>
+    <div class="card app-card">
+      <div class="card-body small">
+        <div class="d-flex justify-content-between"><span class="app-muted">Created</span><span>{{ requirement.created_at|datetime }}</span></div>
+        <div class="d-flex justify-content-between"><span class="app-muted">Updated</span><span>{{ requirement.updated_at|datetime }}</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

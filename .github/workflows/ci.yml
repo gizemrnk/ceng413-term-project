@@ -1,0 +1,107 @@
+# Continuous integration: quality, tests and security checks on every push and
+# pull request. Deployment is not automatic: builds and deploys run on VibeHub
+# after a human approves them (see README "Deploy to VibeHub").
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Lint, tests and security
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        # Isolated, throwaway database used only by the tests.
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: tracker_test
+          POSTGRES_DB: tracker_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U tracker_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      TEST_DATABASE_URL: postgresql://tracker_test@localhost:5432/tracker_test
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      - name: Install pinned dependencies (hash-checked)
+        run: python -m pip install --require-hashes -r requirements-dev.txt
+
+      - name: Ruff lint
+        run: ruff check .
+
+      - name: Ruff format check
+        run: ruff format --check .
+
+      - name: Migrations match the models
+        env:
+          DATABASE_URL: ${{ env.TEST_DATABASE_URL }}
+        run: |
+          flask --app wsgi db upgrade
+          flask --app wsgi db check
+
+      - name: Pytest with coverage (minimum 80%)
+        run: pytest --cov --cov-report=term-missing --cov-report=xml
+
+      - name: Bandit (static security analysis)
+        run: bandit -c pyproject.toml -r tracker migrations wsgi.py gunicorn.conf.py
+
+      - name: pip-audit (known vulnerabilities in runtime dependencies)
+        run: pip-audit -r requirements.txt --require-hashes --strict
+
+      - name: detect-secrets (no new secrets in tracked files)
+        run: git ls-files -z | xargs -0 detect-secrets-hook --baseline .secrets.baseline
+
+  docker:
+    name: Docker image build
+    runs-on: ubuntu-24.04
+    needs: checks
+    timeout-minutes: 15
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build image (not pushed)
+        run: docker build --tag tracker:ci .
+
+      - name: Smoke test /healthz and non-root user
+        run: |
+          docker run -d --name tracker -p 8080:8080 tracker:ci
+          for i in $(seq 1 30); do curl -fsS http://localhost:8080/healthz && break; sleep 1; done
+          curl -fsS http://localhost:8080/healthz
+          # Without DATABASE_URL and SECRET_KEY the app must report "not ready".
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/readyz)" = "503"
+          test "$(docker inspect --format '{{.Config.User}}' tracker)" = "65532:65532"
+          docker rm -f tracker

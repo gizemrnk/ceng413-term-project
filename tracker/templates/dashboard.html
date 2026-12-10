@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import priority_badge, status_badge, empty_state %}
+{% block title %}Dashboard{% endblock %}
+{% block heading %}Dashboard{% endblock %}
+{% block subheading %}<p class="small app-muted mb-0">Traceability from epic to requirement to test case, step and result.</p>{% endblock %}
+{% block content %}
+{% if overview is none %}
+  <div class="card app-card mb-4">
+    <div class="card-body d-flex align-items-center gap-3">
+      {{ status_badge("Database unavailable", "danger") }}
+      <span class="app-muted">Counts cannot be shown until the database is reachable.</span>
+    </div>
+  </div>
+{% else %}
+  <div class="row g-3 mb-4">
+    {% for label, value, url in [
+        ("Active projects", overview.projects, url_for("projects.index")),
+        ("Epics", overview.epics, None),
+        ("Requirements", overview.requirements, url_for("requirements.index")),
+    ] %}
+      <div class="col-12 col-sm-4">
+        <div class="card app-card h-100">
+          <div class="card-body">
+            <div class="small app-muted">{{ label }}</div>
+            <div class="app-metric">{{ value }}</div>
+            {% if url %}<a class="small stretched-link" href="{{ url }}">View all</a>{% endif %}
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<div class="row g-3">
+  <div class="col-12 col-xl-7">
+    <div class="card app-card h-100">
+      <div class="card-header bg-transparent fw-semibold">Recent requirements</div>
+      {% if overview and overview.recent_requirements %}
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead><tr><th>Key</th><th>Title</th><th>Project</th><th>Priority</th></tr></thead>
+            <tbody>
+            {% for r in overview.recent_requirements %}
+              <tr>
+                <td class="text-nowrap"><a href="{{ url_for('requirements.detail', requirement_id=r.id) }}">{{ r.key }}</a></td>
+                <td>{{ r.title }}</td>
+                <td class="app-muted">{{ r.project.name }}</td>
+                <td>{{ priority_badge(r.priority) }}</td>
+              </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="card-body">
+          {{ empty_state("No requirements yet", "Create a project, add an epic and write the first requirement.",
+                         url_for("projects.create") if write_enabled and overview is not none else None, "New project") }}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-12 col-xl-5">
+    <div class="card app-card h-100">
+      <div class="card-header bg-transparent fw-semibold">Modules</div>
+      <ul class="list-group list-group-flush">
+        <li class="list-group-item d-flex justify-content-between"><a href="{{ url_for('projects.index') }}">Projects</a>{{ status_badge("Available", "success") }}</li>
+        <li class="list-group-item d-flex justify-content-between"><a href="{{ url_for('requirements.index') }}">Requirements</a>{{ status_badge("Available", "success") }}</li>
+        <li class="list-group-item d-flex justify-content-between"><span>Epics</span>{{ status_badge("Create only", "warning") }}</li>
+        <li class="list-group-item d-flex justify-content-between"><span>Sprints</span>{{ status_badge("Coming soon") }}</li>
+        <li class="list-group-item d-flex justify-content-between"><span>Test cases</span>{{ status_badge("Coming soon") }}</li>
+        <li class="list-group-item d-flex justify-content-between"><span>Test execution and live status</span>{{ status_badge("Coming soon") }}</li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import field, empty_state %}
+{% set title_text = "Edit " ~ requirement.key if requirement else "New requirement" %}
+{% block title %}{{ title_text }}{% endblock %}
+{% block heading %}{{ title_text }}{% endblock %}
+{% block content %}
+<div class="card app-card app-form-card">
+  <div class="card-body">
+    {% if not requirement and not projects %}
+      {{ empty_state("No active project", "Create a project and an epic before writing requirements.",
+                     url_for("projects.create"), "New project") }}
+    {% else %}
+      <form method="post" novalidate>
+        {{ form.hidden_tag() }}
+        {% if requirement %}
+          <div class="mb-3">
+            <span class="form-label d-block">Project</span>
+            <span class="fw-semibold">{{ requirement.project.name }}</span>
+          </div>
+        {% else %}
+          {{ field(form.project_id, **{"data-project-select": "1"}) }}
+        {% endif %}
+
+        <div class="mb-3">
+          {{ form.epic_id.label(class="form-label") }}
+          <select class="form-select{{ ' is-invalid' if form.epic_id.errors }}" id="epic_id" name="epic_id" data-epic-select="1" required>
+            <option value="">Choose an epic…</option>
+            {% for epic in epics %}
+              <option value="{{ epic.id }}" data-project-id="{{ epic.project_id }}"
+                      {{ "selected" if form.epic_id.data == epic.id }}>{{ epic.key }} · {{ epic.title }}</option>
+            {% endfor %}
+          </select>
+          {% for error in form.epic_id.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+          {% if not requirement %}
+            <div class="form-text">Epic missing? <a href="{{ url_for('epics.create', project_id=form.project_id.data or '') }}" data-new-epic-link="1">Create an epic</a>.</div>
+          {% endif %}
+        </div>
+
+        {{ field(form.title, maxlength=200) }}
+        {{ field(form.description, rows=4) }}
+        {{ field(form.priority) }}
+        {{ field(form.criteria, rows=5, placeholder="Given ... when ... then ...") }}
+
+        <div class="d-flex gap-2">
+          <button class="btn btn-primary" type="submit">{{ "Save changes" if requirement else "Create requirement" }}</button>
+          <a class="btn btn-outline-secondary"
+             href="{{ url_for('requirements.detail', requirement_id=requirement.id) if requirement else url_for('requirements.index') }}">Cancel</a>
+        </div>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

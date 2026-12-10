@@ -1,0 +1,31 @@
+{%- from "partials/_macros.html" import icon -%}
+{%- set current = request.blueprint or "main" -%}
+<aside class="offcanvas-lg offcanvas-start app-sidebar" tabindex="-1" id="sidebar" aria-labelledby="sidebar-title">
+  <div class="offcanvas-header">
+    <span class="h6 mb-0" id="sidebar-title">Navigation</span>
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"
+            data-bs-target="#sidebar" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body d-flex flex-column p-0 w-100">
+    <a class="app-brand" href="{{ url_for('main.index') }}">
+      <span class="app-brand-mark">RT</span>
+      <span>
+        <span class="d-block fw-semibold">Tracker</span>
+        <span class="d-block small app-muted">Requirements · Sprints · Tests</span>
+      </span>
+    </a>
+    <nav class="nav flex-column app-nav" aria-label="Main">
+      {% for item in NAV_ITEMS %}
+        {% if item.endpoint %}
+          <a class="nav-link {{ 'active' if current == item.section }}"
+             {% if current == item.section %}aria-current="page"{% endif %}
+             href="{{ url_for(item.endpoint) }}">{{ icon(item.icon) }}<span>{{ item.label }}</span></a>
+        {% else %}
+          <span class="nav-link disabled" aria-disabled="true">{{ icon(item.icon) }}<span>{{ item.label }}</span>
+            <span class="badge rounded-pill app-soon ms-auto">Soon</span></span>
+        {% endif %}
+      {% endfor %}
+    </nav>
+    <div class="mt-auto p-3 small app-muted">First release · v0.1</div>
+  </div>
+</aside>
