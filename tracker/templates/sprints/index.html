@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import icon, status_badge, empty_state %}
+{% block title %}Sprints{% endblock %}
+{% block heading %}Sprints{% endblock %}
+{% block subheading %}<p class="small app-muted mb-0">Time boxes of each project with the requirements planned into them.</p>{% endblock %}
+{% block actions %}
+  {% if write_enabled and has_projects %}
+    <a class="btn btn-primary btn-sm" href="{{ url_for('sprints.create', project_id=form.project.data or '') }}">{{ icon("plus") }} New sprint</a>
+  {% endif %}
+{% endblock %}
+{% block content %}
+<form class="card app-card mb-3" method="get" action="{{ url_for('sprints.index') }}" role="search">
+  <div class="card-body row g-2 align-items-end">
+    <div class="col-12 col-md-5">{{ form.project.label(class="form-label small") }}{{ form.project(class="form-select form-select-sm") }}</div>
+    <div class="col-6 col-md-4">{{ form.state.label(class="form-label small") }}{{ form.state(class="form-select form-select-sm") }}</div>
+    <div class="col-6 col-md-3 d-flex gap-2">
+      <button class="btn btn-sm btn-primary flex-fill" type="submit">Filter</button>
+      {% if filtered %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('sprints.index') }}">Reset</a>{% endif %}
+    </div>
+  </div>
+</form>
+
+<div class="card app-card">
+  {% if sprints %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr><th>Name</th><th>Project</th><th>Dates</th><th>Requirements</th><th>State</th><th class="text-end">Board</th></tr>
+        </thead>
+        <tbody>
+        {% for sprint in sprints %}
+          <tr>
+            <td class="fw-semibold"><a href="{{ url_for('sprints.detail', sprint_id=sprint.id) }}">{{ sprint.name }}</a></td>
+            <td class="app-muted">{{ sprint.project.name }}</td>
+            <td class="app-muted text-nowrap">{{ sprint.start_date or "–" }} → {{ sprint.end_date or "–" }}</td>
+            <td>{{ sprint.requirements|length }}</td>
+            <td>{{ status_badge(sprint.state|capitalize, sprint_state_tone(sprint.state)) }}</td>
+            <td class="text-end"><a class="btn btn-outline-secondary btn-sm" href="{{ url_for('sprints.board_view', sprint_id=sprint.id) }}">Board</a></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% elif filtered %}
+    <div class="card-body">{{ empty_state("No matching sprints", "Try other filters.") }}</div>
+  {% else %}
+    <div class="card-body">
+      {{ empty_state("No sprints yet", "Open a sprint and plan requirements into it.",
+                     url_for("sprints.create") if write_enabled and has_projects else None, "New sprint") }}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

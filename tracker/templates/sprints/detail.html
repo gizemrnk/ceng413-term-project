@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import icon, priority_badge, status_badge, empty_state %}
+{% block title %}{{ sprint.name }}{% endblock %}
+{% block heading %}{{ sprint.name }}{% endblock %}
+{% block subheading %}
+<nav aria-label="Breadcrumb" class="small app-muted">
+  <a href="{{ url_for('sprints.index', project=sprint.project_id) }}">{{ sprint.project.name }}</a> › Sprints › {{ sprint.name }}
+</nav>
+{% endblock %}
+{% block actions %}
+  <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('sprints.board_view', sprint_id=sprint.id) }}">Board</a>
+  {% if editable %}
+    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('sprints.edit', sprint_id=sprint.id) }}">Edit</a>
+  {% endif %}
+{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-12 col-xl-8">
+    <div class="card app-card mb-3">
+      <div class="card-body">
+        <div class="d-flex flex-wrap gap-3 mb-3">
+          {{ status_badge(sprint.state|capitalize, sprint_state_tone(sprint.state)) }}
+          <span class="small app-muted">{{ sprint.start_date or "No start date" }} → {{ sprint.end_date or "No end date" }}</span>
+        </div>
+        <h2 class="h6">Goal</h2>
+        <p class="app-prewrap mb-0">{{ sprint.goal or "No goal written." }}</p>
+      </div>
+    </div>
+
+    <div class="card app-card">
+      <div class="card-header bg-transparent fw-semibold">Planned requirements ({{ sprint.requirements|length }})</div>
+      {% if sprint.requirements %}
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead><tr><th>Key</th><th>Title</th><th>Epic</th><th>Priority</th><th>Test status</th>{% if confirm_form %}<th class="text-end">Actions</th>{% endif %}</tr></thead>
+            <tbody>
+            {% for r in sprint.requirements %}
+              <tr class="{{ 'app-row-archived' if r.is_archived }}">
+                <td class="text-nowrap"><a href="{{ url_for('requirements.detail', requirement_id=r.id) }}">{{ r.key }}</a></td>
+                <td>{{ r.title }}</td>
+                <td class="app-muted text-nowrap"><a class="app-muted" href="{{ url_for('epics.detail', epic_id=r.epic_id) }}">{{ r.epic.key }}</a></td>
+                <td>{{ priority_badge(r.priority) }}</td>
+                <td>{{ status_badge("No tests" if not r.test_cases else "Linked tests: " ~ r.test_cases|length) }}</td>
+                {% if confirm_form %}
+                  <td class="text-end">
+                    <form class="d-inline" method="post"
+                          action="{{ url_for('sprints.remove_requirement', sprint_id=sprint.id, requirement_id=r.id) }}"
+                          data-confirm="Remove {{ r.key }} from {{ sprint.name }}? The requirement itself is kept.">
+                      {{ confirm_form.hidden_tag() }}
+                      <button class="btn btn-outline-danger btn-sm" type="submit">Remove</button>
+                    </form>
+                  </td>
+                {% endif %}
+              </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="card-body">{{ empty_state("No requirements planned", "Add requirements of this project to the sprint.") }}</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-4">
+    {% if state_form and actions %}
+      <div class="card app-card mb-3">
+        <div class="card-header bg-transparent fw-semibold">Sprint state</div>
+        <div class="card-body d-flex flex-wrap gap-2">
+          {% for target, label in actions %}
+            <form method="post" action="{{ url_for('sprints.change_state', sprint_id=sprint.id) }}">
+              {{ state_form.hidden_tag() }}
+              <input type="hidden" name="state" value="{{ target }}">
+              <button class="btn btn-sm {{ 'btn-primary' if loop.first else 'btn-outline-secondary' }}" type="submit">{{ label }}</button>
+            </form>
+          {% endfor %}
+        </div>
+        {% if sprint.state == "completed" %}
+          <div class="card-footer bg-transparent small app-muted">Completed sprints are read-only. Reopen to change them.</div>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {% if add_form %}
+      <div class="card app-card mb-3">
+        <div class="card-header bg-transparent fw-semibold">Add requirements</div>
+        {% if add_form.requirement_ids.choices %}
+          <form class="card-body" method="post" action="{{ url_for('sprints.add_requirements', sprint_id=sprint.id) }}">
+            {{ add_form.hidden_tag() }}
+            <div class="app-check-list mb-3">
+              {% for choice in add_form.requirement_ids.choices %}
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="requirement_ids"
+                         value="{{ choice.value }}" id="req-{{ choice.value }}">
+                  <label class="form-check-label small" for="req-{{ choice.value }}">{{ choice.label }}</label>
+                </div>
+              {% endfor %}
+            </div>
+            <button class="btn btn-primary btn-sm" type="submit">{{ icon("plus") }} Add to sprint</button>
+          </form>
+        {% else %}
+          <div class="card-body small app-muted">
+            Every active requirement of this project is already in the sprint.
+            {% if write_enabled %}<a href="{{ url_for('requirements.create', project_id=sprint.project_id) }}">Write a new requirement</a>.{% endif %}
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <div class="card app-card">
+      <div class="card-body small">
+        <div class="d-flex justify-content-between"><span class="app-muted">Created</span><span>{{ sprint.created_at|datetime }}</span></div>
+        <div class="d-flex justify-content-between"><span class="app-muted">Updated</span><span>{{ sprint.updated_at|datetime }}</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

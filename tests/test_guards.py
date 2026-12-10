@@ -24,7 +24,16 @@ def test_post_is_refused_without_secret_key(unconfigured_secret_client, app):
 
 
 @pytest.mark.parametrize(
-    "path", ["/projects/new", "/requirements/new", "/epics/new", "/projects/1/edit"]
+    "path",
+    [
+        "/projects/new",
+        "/requirements/new",
+        "/epics/new",
+        "/projects/1/edit",
+        "/epics/1/edit",
+        "/sprints/new",
+        "/sprints/1/edit",
+    ],
 )
 def test_form_pages_are_refused_without_secret_key(unconfigured_secret_client, path):
     response = unconfigured_secret_client.get(path)

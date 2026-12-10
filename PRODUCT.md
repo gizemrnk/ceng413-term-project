@@ -49,8 +49,13 @@ schema with migrations for every block, Docker, CI/CD, Projects (FR-01 to 03),
 minimal epic create/select, Requirements with acceptance criteria and filters
 (FR-05 to 07, and the linked-tests view of FR-08 ready for test cases).
 
-**Later releases:** complete Epic module, Sprint, Test Case, Test Execution and
-Live Status modules (see AGENTS.md for ownership).
+**Second release (team member 2):** complete Epic module (FR-04: list, detail
+with requirements, edit, priority, archive/restore), Sprint module (FR-14 to 17:
+create, edit, list, add/remove requirements, states) and the sprint board
+infrastructure that the Test Execution module fills with live statuses.
+
+**Later releases:** Test Case, Test Execution and Live Status modules (see
+AGENTS.md for ownership).
 
 **Optional, not planned yet:** login and roles, evidence attachments, AI features.
 

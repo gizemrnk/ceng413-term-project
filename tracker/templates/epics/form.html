@@ -1,21 +1,29 @@
 {% extends "base.html" %}
 {% from "partials/_macros.html" import field, empty_state %}
-{% block title %}New epic{% endblock %}
-{% block heading %}New epic{% endblock %}
-{% block subheading %}<p class="small app-muted mb-0">Minimal epic creation for requirements. The full Epic module comes in a later release.</p>{% endblock %}
+{% set title_text = "Edit " ~ epic.key if epic else "New epic" %}
+{% block title %}{{ title_text }}{% endblock %}
+{% block heading %}{{ title_text }}{% endblock %}
 {% block content %}
 <div class="card app-card app-form-card">
   <div class="card-body">
-    {% if form.project_id.choices %}
+    {% if epic or form.project_id.choices %}
       <form method="post" novalidate>
         {{ form.hidden_tag() }}
-        {{ field(form.project_id) }}
+        {% if epic %}
+          <div class="mb-3">
+            <span class="form-label d-block">Project</span>
+            <span class="fw-semibold">{{ epic.project.name }}</span>
+          </div>
+        {% else %}
+          {{ field(form.project_id) }}
+        {% endif %}
         {{ field(form.title, maxlength=200, autofocus=true) }}
         {{ field(form.description, rows=3) }}
         {{ field(form.priority) }}
         <div class="d-flex gap-2">
-          <button class="btn btn-primary" type="submit">Create epic</button>
-          <a class="btn btn-outline-secondary" href="{{ url_for('requirements.index') }}">Cancel</a>
+          <button class="btn btn-primary" type="submit">{{ "Save changes" if epic else "Create epic" }}</button>
+          <a class="btn btn-outline-secondary"
+             href="{{ url_for('epics.detail', epic_id=epic.id) if epic else url_for('epics.index') }}">Cancel</a>
         </div>
       </form>
     {% else %}

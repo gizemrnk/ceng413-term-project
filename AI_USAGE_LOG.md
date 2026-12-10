@@ -62,3 +62,34 @@ Claude desktop app; VibeHub guidance read through the VibeHub MCP connector.
   (README "Run the tests"). CI runs it normally.
 - No secrets were shared with the AI; local test databases use passwordless
   connections bound to `127.0.0.1` only.
+
+## 2026-12-10 · Second release (team member 2: Epics and Sprints)
+
+**Tool:** Claude Code (Anthropic) in the Claude desktop app, working on a local
+copy of the repository. The task split document (Turkish), AGENTS.md,
+PRODUCT.md and docs/ were given to the AI first.
+
+| Task | AI output | Human review / decisions |
+|---|---|---|
+| Scope from the task split document | Epic module (FR-04) complete, Sprint module (FR-14 to 17), sprint board infrastructure, screens and tests | To be confirmed by team member 2 |
+| Epic module | `tracker/epics/`: list with filters and priority sort, detail page with requirements, edit, quick priority change, archive/restore; "New epic" from the requirement form still continues to the requirement form (`next=requirement`) | Pending review of every changed file |
+| Sprint module | `tracker/sprints/`: create/edit/list, state transitions with one active sprint per project, add/remove requirements, read-only completed sprints, sprint board page | Rules (transitions, one active sprint, completed = read-only) are AI proposals; team to confirm |
+| Sprint board | Pure functions in `tracker/sprints/board.py` with a `status_of` hook for the Test Execution module | Columns follow the status rules in PRODUCT.md |
+| Tests and docs | `tests/test_epics.py` (extended), `tests/test_sprints.py`, guard paths; FEATURES, PRODUCT, ARCHITECTURE updated | No schema change, no migration |
+
+### Mistakes and limits
+
+1. **Line too long, missed by reading.** The code was first written on a
+   machine without Python or Git, and formatting was checked by reading only.
+   When Python was installed, `ruff check` found one line of 101 characters in
+   `tracker/epics/routes.py`; `ruff format` fixed it.
+2. **No local PostgreSQL.** Docker cannot run on this machine (virtualization
+   is off), so Pytest was not run locally. Ruff, Bandit and detect-secrets
+   passed locally, and every Epic and Sprint page was opened in a throwaway
+   smoke script against in-memory SQLite (not committed). The full Pytest suite
+   and the Docker build run in GitHub Actions on PostgreSQL before the VibeHub
+   build.
+3. **Changed behaviour of an existing test.** Creating an epic used to always
+   continue to the requirement form. Now it opens the new epic page unless the
+   form was opened from the requirement pages. The existing test was changed to
+   match.

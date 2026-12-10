@@ -4,7 +4,8 @@
 {% block heading %}{{ requirement.key }} · {{ requirement.title }}{% endblock %}
 {% block subheading %}
 <nav aria-label="Traceability" class="small app-muted">
-  {{ requirement.project.name }} › {{ requirement.epic.key }} {{ requirement.epic.title }} › {{ requirement.key }}
+  {{ requirement.project.name }} ›
+  <a href="{{ url_for('epics.detail', epic_id=requirement.epic_id) }}">{{ requirement.epic.key }} {{ requirement.epic.title }}</a> › {{ requirement.key }}
 </nav>
 {% endblock %}
 {% block actions %}
@@ -45,6 +46,21 @@
         </ul>
       {% else %}
         <div class="card-body app-muted small">No test cases are linked yet. Test cases arrive with the Test Case module.</div>
+      {% endif %}
+    </div>
+    <div class="card app-card mb-3">
+      <div class="card-header bg-transparent fw-semibold">Sprints</div>
+      {% if requirement.sprints %}
+        <ul class="list-group list-group-flush">
+          {% for s in requirement.sprints %}
+            <li class="list-group-item d-flex justify-content-between">
+              <a href="{{ url_for('sprints.detail', sprint_id=s.id) }}">{{ s.name }}</a>
+              <span class="app-muted small text-capitalize">{{ s.state }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="card-body app-muted small">Not planned into a sprint yet.</div>
       {% endif %}
     </div>
     <div class="card app-card">

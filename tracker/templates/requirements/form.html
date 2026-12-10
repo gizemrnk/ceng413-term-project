@@ -32,7 +32,7 @@
           </select>
           {% for error in form.epic_id.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
           {% if not requirement %}
-            <div class="form-text">Epic missing? <a href="{{ url_for('epics.create', project_id=form.project_id.data or '') }}" data-new-epic-link="1">Create an epic</a>.</div>
+            <div class="form-text">Epic missing? <a href="{{ url_for('epics.create', project_id=form.project_id.data or '', next='requirement') }}" data-new-epic-link="1">Create an epic</a>.</div>
           {% endif %}
         </div>
 

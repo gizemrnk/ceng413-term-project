@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import icon, priority_badge, status_badge, empty_state %}
+{% block title %}{{ epic.key }}{% endblock %}
+{% block heading %}{{ epic.key }} · {{ epic.title }}{% endblock %}
+{% block subheading %}
+<nav aria-label="Traceability" class="small app-muted">
+  <a href="{{ url_for('epics.index', project=epic.project_id) }}">{{ epic.project.name }}</a> › {{ epic.key }}
+</nav>
+{% endblock %}
+{% block actions %}
+  {% if editable and not epic.is_archived %}
+    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('epics.edit', epic_id=epic.id) }}">Edit</a>
+    <a class="btn btn-primary btn-sm" href="{{ url_for('requirements.create', project_id=epic.project_id, epic_id=epic.id) }}">{{ icon("plus") }} New requirement</a>
+  {% endif %}
+{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-12 col-xl-8">
+    <div class="card app-card mb-3">
+      <div class="card-body">
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          {{ priority_badge(epic.priority) }}
+          {{ status_badge("Archived", "secondary") if epic.is_archived else status_badge("Active", "success") }}
+        </div>
+        <h2 class="h6">Description</h2>
+        <p class="app-prewrap mb-0">{{ epic.description or "No description." }}</p>
+      </div>
+    </div>
+    <div class="card app-card">
+      <div class="card-header bg-transparent fw-semibold">Requirements of this epic ({{ requirements|length }})</div>
+      {% if requirements %}
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead><tr><th>Key</th><th>Title</th><th>Priority</th><th>Criteria</th><th>Test status</th></tr></thead>
+            <tbody>
+            {% for r in requirements %}
+              <tr>
+                <td class="text-nowrap"><a href="{{ url_for('requirements.detail', requirement_id=r.id) }}">{{ r.key }}</a></td>
+                <td>{{ r.title }}</td>
+                <td>{{ priority_badge(r.priority) }}</td>
+                <td>{{ r.acceptance_criteria|length }}</td>
+                <td>{{ status_badge("No tests" if not r.test_cases else "Linked tests: " ~ r.test_cases|length) }}</td>
+              </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="card-body">
+          {{ empty_state("No requirements yet", "Functional requirements are written under an epic.",
+                         url_for("requirements.create", project_id=epic.project_id, epic_id=epic.id)
+                         if editable and not epic.is_archived else None, "New requirement") }}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-12 col-xl-4">
+    {% if priority_form and not epic.is_archived %}
+      <div class="card app-card mb-3">
+        <div class="card-header bg-transparent fw-semibold">Priority</div>
+        <div class="card-body">
+          <form class="d-flex gap-2" method="post" action="{{ url_for('epics.change_priority', epic_id=epic.id) }}">
+            {{ priority_form.hidden_tag() }}
+            {{ priority_form.priority(class="form-select form-select-sm", **{"aria-label": "Priority"}) }}
+            <button class="btn btn-outline-secondary btn-sm" type="submit">Save</button>
+          </form>
+        </div>
+      </div>
+    {% endif %}
+    <div class="card app-card mb-3">
+      <div class="card-body small">
+        <div class="d-flex justify-content-between"><span class="app-muted">Created</span><span>{{ epic.created_at|datetime }}</span></div>
+        <div class="d-flex justify-content-between"><span class="app-muted">Updated</span><span>{{ epic.updated_at|datetime }}</span></div>
+        {% if epic.is_archived %}
+          <div class="d-flex justify-content-between"><span class="app-muted">Archived</span><span>{{ epic.archived_at|datetime }}</span></div>
+        {% endif %}
+      </div>
+    </div>
+    {% if confirm_form %}
+      {% if epic.is_archived %}
+        <form method="post" action="{{ url_for('epics.restore', epic_id=epic.id) }}">
+          {{ confirm_form.hidden_tag() }}
+          <button class="btn btn-outline-secondary btn-sm" type="submit">Restore epic</button>
+        </form>
+      {% else %}
+        <form method="post" action="{{ url_for('epics.archive', epic_id=epic.id) }}"
+              data-confirm="Archive {{ epic.key }}? It is hidden from forms; its requirements stay.">
+          {{ confirm_form.hidden_tag() }}
+          <button class="btn btn-outline-danger btn-sm" type="submit">Archive epic</button>
+        </form>
+      {% endif %}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

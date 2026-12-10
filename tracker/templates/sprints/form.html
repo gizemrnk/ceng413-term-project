@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import field, empty_state %}
+{% set title_text = "Edit sprint " ~ sprint.name if sprint else "New sprint" %}
+{% block title %}{{ title_text }}{% endblock %}
+{% block heading %}{{ title_text }}{% endblock %}
+{% block content %}
+<div class="card app-card app-form-card">
+  <div class="card-body">
+    {% if sprint or form.project_id.choices %}
+      <form method="post" novalidate>
+        {{ form.hidden_tag() }}
+        {% if sprint %}
+          <div class="mb-3">
+            <span class="form-label d-block">Project</span>
+            <span class="fw-semibold">{{ sprint.project.name }}</span>
+          </div>
+        {% else %}
+          {{ field(form.project_id) }}
+        {% endif %}
+        {{ field(form.name, maxlength=120, autofocus=true, placeholder="Sprint 1") }}
+        {{ field(form.goal, rows=3) }}
+        <div class="row g-3">
+          <div class="col-12 col-sm-6">{{ field(form.start_date) }}</div>
+          <div class="col-12 col-sm-6">{{ field(form.end_date) }}</div>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-primary" type="submit">{{ "Save changes" if sprint else "Create sprint" }}</button>
+          <a class="btn btn-outline-secondary"
+             href="{{ url_for('sprints.detail', sprint_id=sprint.id) if sprint else url_for('sprints.index') }}">Cancel</a>
+        </div>
+      </form>
+    {% else %}
+      {{ empty_state("No active project", "A sprint belongs to a project. Create a project first.",
+                     url_for("projects.create"), "New project") }}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

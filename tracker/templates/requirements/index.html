@@ -4,7 +4,7 @@
 {% block heading %}Functional requirements{% endblock %}
 {% block actions %}
   {% if write_enabled and has_projects %}
-    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('epics.create') }}">{{ icon("plus") }} New epic</a>
+    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('epics.create', next='requirement') }}">{{ icon("plus") }} New epic</a>
     <a class="btn btn-primary btn-sm" href="{{ url_for('requirements.create') }}">{{ icon("plus") }} New requirement</a>
   {% endif %}
 {% endblock %}

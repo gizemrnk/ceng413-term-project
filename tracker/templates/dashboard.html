@@ -15,10 +15,11 @@
   <div class="row g-3 mb-4">
     {% for label, value, url in [
         ("Active projects", overview.projects, url_for("projects.index")),
-        ("Epics", overview.epics, None),
+        ("Epics", overview.epics, url_for("epics.index")),
         ("Requirements", overview.requirements, url_for("requirements.index")),
+        ("Active sprints", overview.active_sprints, url_for("sprints.index", state="active")),
     ] %}
-      <div class="col-12 col-sm-4">
+      <div class="col-12 col-sm-6 col-xl-3">
         <div class="card app-card h-100">
           <div class="card-body">
             <div class="small app-muted">{{ label }}</div>
@@ -65,8 +66,8 @@
       <ul class="list-group list-group-flush">
         <li class="list-group-item d-flex justify-content-between"><a href="{{ url_for('projects.index') }}">Projects</a>{{ status_badge("Available", "success") }}</li>
         <li class="list-group-item d-flex justify-content-between"><a href="{{ url_for('requirements.index') }}">Requirements</a>{{ status_badge("Available", "success") }}</li>
-        <li class="list-group-item d-flex justify-content-between"><span>Epics</span>{{ status_badge("Create only", "warning") }}</li>
-        <li class="list-group-item d-flex justify-content-between"><span>Sprints</span>{{ status_badge("Coming soon") }}</li>
+        <li class="list-group-item d-flex justify-content-between"><a href="{{ url_for('epics.index') }}">Epics</a>{{ status_badge("Available", "success") }}</li>
+        <li class="list-group-item d-flex justify-content-between"><a href="{{ url_for('sprints.index') }}">Sprints and sprint board</a>{{ status_badge("Available", "success") }}</li>
         <li class="list-group-item d-flex justify-content-between"><span>Test cases</span>{{ status_badge("Coming soon") }}</li>
         <li class="list-group-item d-flex justify-content-between"><span>Test execution and live status</span>{{ status_badge("Coming soon") }}</li>
       </ul>

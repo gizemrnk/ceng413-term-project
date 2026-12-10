@@ -11,14 +11,14 @@ from flask import Flask
 NAV_ITEMS = (
     {"label": "Dashboard", "endpoint": "main.index", "icon": "grid", "section": "main"},
     {"label": "Projects", "endpoint": "projects.index", "icon": "folder", "section": "projects"},
-    {"label": "Epics", "endpoint": None, "icon": "layers", "section": "epics"},
+    {"label": "Epics", "endpoint": "epics.index", "icon": "layers", "section": "epics"},
     {
         "label": "Requirements",
         "endpoint": "requirements.index",
         "icon": "list",
         "section": "requirements",
     },
-    {"label": "Sprints", "endpoint": None, "icon": "calendar", "section": "sprints"},
+    {"label": "Sprints", "endpoint": "sprints.index", "icon": "calendar", "section": "sprints"},
     {"label": "Test Cases", "endpoint": None, "icon": "check", "section": "test_cases"},
     {"label": "Test Runs", "endpoint": None, "icon": "play", "section": "test_runs"},
 )

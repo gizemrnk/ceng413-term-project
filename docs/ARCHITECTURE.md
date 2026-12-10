@@ -66,6 +66,16 @@ services and reused by later modules.
 - `static/js/app.js`: archive confirmation and epic filtering by project on the
   requirement form. Every page also works without JavaScript.
 
+## Sprint board
+
+`tracker/sprints/board.py` holds pure functions (no database access):
+`build_board(requirements, status_of)` groups a sprint's requirements into the
+columns `no_tests`, `waiting`, `failed`, `verified`, and `board_summary()` counts
+them. The default `status_of` (`planning_status`) only knows whether tests are
+linked. The Test Execution module implements the derived requirement status
+(PRODUCT.md "Status rules") as a pure function with the same keys and passes it
+to `build_board` in `sprints.board_view`; the template needs no change.
+
 ## Adding a module (checklist)
 
 1. Create `tracker/<module>/` with `routes.py`, `services.py`, `forms.py`, `__init__.py`.
