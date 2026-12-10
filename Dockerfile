@@ -14,7 +14,8 @@ ENV PATH="/opt/venv/bin:${PATH}"
 
 # Dependency files before source code, so this layer is cached between builds.
 COPY requirements.txt /tmp/requirements.txt
-RUN pip install --require-hashes --no-deps -r /tmp/requirements.txt
+# pip is only needed to build the venv, so it is removed from it afterwards.
+RUN pip install --require-hashes --no-deps -r /tmp/requirements.txt     && python -m pip uninstall --yes pip
 
 
 FROM python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64 AS runtime
@@ -23,6 +24,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PATH="/opt/venv/bin:${PATH}" \
     PORT=8080
+
+# Install Debian security updates published after the base image was built, and
+# remove the base image's pip (not used at runtime). Image scans gate on these.
+RUN apt-get update     && apt-get upgrade --yes --no-install-recommends     && rm -rf /var/lib/apt/lists/*     && python -m pip uninstall --yes pip
 
 WORKDIR /app
 

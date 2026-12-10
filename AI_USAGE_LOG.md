@@ -49,6 +49,12 @@ Claude desktop app; VibeHub guidance read through the VibeHub MCP connector.
    there with `select(func.pg_advisory_lock(...))` and
    `func.set_config('lock_timeout', ...)` (bound parameters).
 
+10. **Base image without later security updates.** The digest-pinned
+    `python:3.12-slim-bookworm` image still had Debian packages with published
+    fixes and the bundled `pip`, so the VibeHub image scan blocked the second
+    build (16 gating findings, HIGH and MEDIUM). The runtime stage now installs
+    Debian security updates and the image contains no `pip`.
+
 ### Notes
 
 - `pip-audit` could not reach PyPI locally because of TLS inspection on the
