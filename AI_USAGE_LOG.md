@@ -63,19 +63,19 @@ Claude desktop app; VibeHub guidance read through the VibeHub MCP connector.
 - No secrets were shared with the AI; local test databases use passwordless
   connections bound to `127.0.0.1` only.
 
-## 2026-12-10 · Second release (team member 2: Epics and Sprints)
+## 2026-12-10 · Second release (team member 2: Egehan Kırmızı, Epics and Sprints)
 
-**Tool:** Claude Code (Anthropic) in the Claude desktop app, working on a local
-copy of the repository. The task split document (Turkish), AGENTS.md,
+**Tool:** Claude Code (Anthropic) in the Claude desktop app, working in a local
+clone of the repository. The task split document (Turkish), AGENTS.md,
 PRODUCT.md and docs/ were given to the AI first.
 
 | Task | AI output | Human review / decisions |
 |---|---|---|
-| Scope from the task split document | Epic module (FR-04) complete, Sprint module (FR-14 to 17), sprint board infrastructure, screens and tests | To be confirmed by team member 2 |
-| Epic module | `tracker/epics/`: list with filters and priority sort, detail page with requirements, edit, quick priority change, archive/restore; "New epic" from the requirement form still continues to the requirement form (`next=requirement`) | Pending review of every changed file |
-| Sprint module | `tracker/sprints/`: create/edit/list, state transitions with one active sprint per project, add/remove requirements, read-only completed sprints, sprint board page | Rules (transitions, one active sprint, completed = read-only) are AI proposals; team to confirm |
-| Sprint board | Pure functions in `tracker/sprints/board.py` with a `status_of` hook for the Test Execution module | Columns follow the status rules in PRODUCT.md |
-| Tests and docs | `tests/test_epics.py` (extended), `tests/test_sprints.py`, guard paths; FEATURES, PRODUCT, ARCHITECTURE updated | No schema change, no migration |
+| Scope from the task split document | Epic module (FR-04) complete, Sprint module (FR-14 to 17), sprint board infrastructure, screens and tests | Egehan confirmed the scope and checked it against the teacher's TermProject slides |
+| Epic module | `tracker/epics/`: list with filters and priority sort, detail page with requirements, edit, quick priority change, archive/restore; "New epic" from the requirement form still continues to the requirement form (`next=requirement`) | Egehan tested every epic flow on the live app (create, list, filter, priority change, edit, requirements on the epic page, archive/restore): all passed |
+| Sprint module | `tracker/sprints/`: create/edit/list, state transitions with one active sprint per project, add/remove requirements, read-only completed sprints, sprint board page | Egehan tested every sprint flow on the live app (create, date and duplicate-name errors, add/remove requirements, start, second active sprint refused, complete, reopen): all passed. The rules (one active sprint, completed = read-only) were proposed by the AI and accepted by Egehan; the team is informed |
+| Sprint board | Pure functions in `tracker/sprints/board.py` with a `status_of` hook for the Test Execution module | Columns follow the status rules in PRODUCT.md; checked on the live board (requirements shown under "No tests") |
+| Tests and docs | `tests/test_epics.py` (extended), `tests/test_sprints.py`, guard paths; FEATURES, PRODUCT, ARCHITECTURE updated | No schema change, no migration. CI green on `656b1c0`; VibeHub build and deploy `20261210.4` with no SAST, secret or SCA findings |
 
 ### Mistakes and limits
 
