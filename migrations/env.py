@@ -16,7 +16,7 @@ from logging.config import fileConfig
 
 from alembic import context
 from flask import current_app
-from sqlalchemy import text
+from sqlalchemy import func, select
 
 config = context.config
 
@@ -68,8 +68,12 @@ def run_migrations_online():
         if is_postgres:
             # Session-level lock: held until released below or the connection
             # closes (also when the process crashes).
-            connection.execute(text("SELECT pg_advisory_lock(:key)"), {"key": MIGRATION_LOCK_KEY})
-            connection.execute(text(f"SET lock_timeout = '{MIGRATION_LOCK_TIMEOUT}'"))
+            connection.execute(select(func.pg_advisory_lock(MIGRATION_LOCK_KEY)))
+            # Same as SET lock_timeout for this session, with the value bound as a
+            # parameter instead of formatted into SQL text.
+            connection.execute(
+                select(func.set_config("lock_timeout", MIGRATION_LOCK_TIMEOUT, False))
+            )
             connection.commit()
         try:
             context.configure(
@@ -83,9 +87,7 @@ def run_migrations_online():
         finally:
             if is_postgres:
                 connection.rollback()
-                connection.execute(
-                    text("SELECT pg_advisory_unlock(:key)"), {"key": MIGRATION_LOCK_KEY}
-                )
+                connection.execute(select(func.pg_advisory_unlock(MIGRATION_LOCK_KEY)))
                 connection.commit()
 
 

@@ -42,6 +42,12 @@ Claude desktop app; VibeHub guidance read through the VibeHub MCP connector.
    panel transparent from 992 px up, so the light sidebar text was almost
    unreadable. Found in a browser check of the running container; the dark
    background is now forced at that width.
+9. **SQL built with an f-string in `migrations/env.py`.** `SET lock_timeout` was
+   formatted into a `text()` statement. The value was a constant, so it was not
+   exploitable, but the VibeHub SAST gate (`avoid-sqlalchemy-text`, ERROR)
+   blocked the first build. Local Bandit had not flagged it. Replaced all raw SQL
+   there with `select(func.pg_advisory_lock(...))` and
+   `func.set_config('lock_timeout', ...)` (bound parameters).
 
 ### Notes
 
