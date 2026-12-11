@@ -20,7 +20,13 @@ Status: `done`, `partial`, `planned`.
 | FR-13 | Copy a test case | done | `tracker/test_cases/` | New key, "Copy of" title, same text, steps and active requirement links; `copied_from` shown on the copy |
 | FR-14 to 17 | Sprints: create, add/remove requirements, states | done | `tracker/sprints/` | Unique name per project, end ≥ start, states planned → active → completed (back steps allowed), one active sprint per project, completed sprints read-only |
 | — | Sprint board (infrastructure) | partial | `tracker/sprints/board.py` | Columns No tests / Waiting / Failed / Verified; until test runs exist only "No tests" and "Waiting" are filled (only non-archived test cases count). Test Execution passes its derived status to `build_board(..., status_of=...)` |
-| FR-18 to 24 | Execution, derived status, live sprint board, history | planned | (new) `tracker/test_runs/` | Tables: `test_runs`, `step_results` |
+| FR-18 | Start a test run for a test case (optionally in a sprint) | done | `tracker/test_runs/` | Steps are copied into `step_results` as not_run; one run in progress per test case; needs at least one step; archived test cases and projects are refused. FR-18 to 24 are one block in the brief; this split of it is the team's assumption |
+| FR-19 | Record the result of each step (passed / failed, actual result) | done | `tracker/test_runs/` | Pass, Fail or Reset per step; changes count at once, before the run is completed; a run can be completed only when every step has a result, then it is read-only |
+| FR-20 | Test case status derived from its steps | partial | `tracker/test_runs/status.py` | Rules and latest-run query done and tested (any failed step: failed, all passed: passed, else not run); shown on the run pages, other pages follow |
+| FR-21 | Requirement status derived from its test cases | partial | `tracker/test_runs/status.py` | Rules done and tested (no tests / waiting / failed / verified, in-progress runs count); shown on the run page, other pages follow |
+| FR-22 | Live sprint board status | planned | `tracker/sprints/board.py` | Pass `requirement_statuses` as `status_of` (see docs/ARCHITECTURE.md, Sprint board) |
+| FR-23 | Test execution history | done | `tracker/test_runs/` | `/test-runs`: filter by project, test case, sprint, state; newest first |
+| FR-24 | Traceability view (epic, requirement, test case, step, result) | planned | (new) `tracker/test_runs/` | |
 | — | Dashboard | done | `tracker/main/` | Counts (incl. active sprints and test cases), recent requirements, module status |
 | — | Health probes `/healthz`, `/readyz` | done | `tracker/health/` | Readiness checks config and database |
 | — | Write guard (missing config) | done | `tracker/guards.py` | 503 for changes when `DATABASE_URL`/`SECRET_KEY` missing |

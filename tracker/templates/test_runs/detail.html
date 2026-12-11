@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import status_badge, result_badge, requirement_status_badge %}
+{% block title %}Run #{{ run.id }}{% endblock %}
+{% block heading %}Run #{{ run.id }} · {{ run.test_case.key }} {{ run.test_case.title }}{% endblock %}
+{% block subheading %}
+<nav aria-label="Breadcrumb" class="small app-muted">
+  {{ run.test_case.project.name }} ›
+  <a href="{{ url_for('test_cases.detail', test_case_id=run.test_case_id) }}">{{ run.test_case.key }}</a> ›
+  <a href="{{ url_for('test_runs.index', test_case=run.test_case_id) }}">Runs</a> › Run #{{ run.id }}
+</nav>
+{% endblock %}
+{% block actions %}
+  {% if confirm_form %}
+    <form method="post" action="{{ url_for('test_runs.complete', run_id=run.id) }}"
+          data-confirm="Complete run #{{ run.id }}? It becomes read-only history.">
+      {{ confirm_form.hidden_tag() }}
+      <button class="btn btn-primary btn-sm" type="submit" {{ "disabled" if summary.recorded < summary.total }}
+              title="{{ 'Record a result for every step first' if summary.recorded < summary.total else 'Finish this run' }}">Complete run</button>
+    </form>
+  {% endif %}
+{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-12 col-xl-8">
+    <div class="card app-card">
+      <div class="card-header bg-transparent fw-semibold">Steps ({{ summary.recorded }} of {{ summary.total }} recorded)</div>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead>
+            <tr><th class="text-nowrap">#</th><th>Step</th><th>Result</th><th>{{ "Record result" if editable else "Actual result" }}</th></tr>
+          </thead>
+          <tbody>
+          {% for sr in run.step_results %}
+            <tr id="step-{{ sr.id }}">
+              <td class="fw-semibold">{{ sr.step_position }}</td>
+              <td>
+                <div class="app-prewrap">{{ sr.step_action }}</div>
+                <div class="small app-muted app-prewrap">Expected: {{ sr.step_expected_result or "–" }}</div>
+              </td>
+              <td>{{ result_badge(sr.result) }}</td>
+              <td>
+                {% if editable %}
+                  <form method="post" action="{{ url_for('test_runs.record', run_id=run.id, step_result_id=sr.id) }}">
+                    {{ step_form.hidden_tag() }}
+                    <textarea class="form-control form-control-sm mb-2" name="actual_result" rows="2" maxlength="5000"
+                              placeholder="Actual result (optional)"
+                              aria-label="Actual result of step {{ sr.step_position }}">{{ sr.actual_result or "" }}</textarea>
+                    <div class="d-flex flex-wrap gap-1">
+                      <button class="btn btn-success btn-sm" type="submit" name="result" value="passed">Pass</button>
+                      <button class="btn btn-danger btn-sm" type="submit" name="result" value="failed">Fail</button>
+                      <button class="btn btn-outline-secondary btn-sm" type="submit" name="result" value="not_run">Reset</button>
+                    </div>
+                  </form>
+                {% else %}
+                  <span class="app-prewrap">{{ sr.actual_result or "–" }}</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if read_only_reason %}
+        <div class="card-footer bg-transparent small app-muted">{{ read_only_reason }}</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-4">
+    <div class="card app-card mb-3">
+      <div class="card-header bg-transparent fw-semibold">This run</div>
+      <div class="card-body small">
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          {{ result_badge(summary.outcome) }}
+          {{ status_badge("Completed", "success") if run.completed_at else status_badge("In progress", "warning") }}
+        </div>
+        <div class="d-flex justify-content-between"><span class="app-muted">Executed by</span><span>{{ run.executed_by or "–" }}</span></div>
+        <div class="d-flex justify-content-between">
+          <span class="app-muted">Sprint</span>
+          <span>{% if run.sprint %}<a href="{{ url_for('sprints.detail', sprint_id=run.sprint_id) }}">{{ run.sprint.name }}</a>{% else %}–{% endif %}</span>
+        </div>
+        <div class="d-flex justify-content-between"><span class="app-muted">Started</span><span>{{ run.started_at|datetime }}</span></div>
+        {% if run.completed_at %}
+          <div class="d-flex justify-content-between"><span class="app-muted">Completed</span><span>{{ run.completed_at|datetime }}</span></div>
+        {% endif %}
+        {% if run.notes %}
+          <div class="mt-3 app-muted">Notes</div>
+          <div class="app-prewrap">{{ run.notes }}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card app-card">
+      <div class="card-header bg-transparent fw-semibold">Linked requirements</div>
+      <ul class="list-group list-group-flush">
+        {% for r in requirements %}
+          <li class="list-group-item d-flex justify-content-between gap-2">
+            <a href="{{ url_for('requirements.detail', requirement_id=r.id) }}">{{ r.key }} · {{ r.title }}</a>
+            {{ requirement_status_badge(statuses[r.id]) }}
+          </li>
+        {% else %}
+          <li class="list-group-item app-muted small">No active requirement is linked.</li>
+        {% endfor %}
+      </ul>
+      <div class="card-footer bg-transparent small app-muted">
+        Derived from the latest run of each linked test case. It changes as soon as a step result is saved.
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

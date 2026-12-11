@@ -14,6 +14,7 @@ from tracker.projects.forms import ConfirmForm
 from tracker.projects.services import list_projects
 from tracker.test_cases import services
 from tracker.test_cases.forms import StepForm, StepMoveForm, TestCaseFilterForm, TestCaseForm
+from tracker.test_runs import services as run_services
 
 bp = Blueprint("test_cases", __name__, url_prefix="/test-cases")
 
@@ -103,11 +104,15 @@ def detail(test_case_id: int):
     editable = write_enabled() and not services.is_read_only(test_case)
     # Archive, restore and copy also need a CSRF token, so only with write access.
     can_manage = write_enabled() and not test_case.project.is_archived
+    # Running a test is a write too; a run already in progress is continued, not restarted.
+    can_run = write_enabled() and run_services.start_block_reason(test_case) is None
     return render_template(
         "test_cases/detail.html",
         test_case=test_case,
         editable=editable,
         can_manage=can_manage,
+        can_run=can_run,
+        open_run=run_services.open_run(test_case.id) if can_run else None,
         step_form=StepForm() if editable else None,
         move_form=StepMoveForm() if editable else None,
         confirm_form=ConfirmForm() if can_manage else None,

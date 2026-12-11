@@ -8,6 +8,14 @@
 </nav>
 {% endblock %}
 {% block actions %}
+  {% if can_run %}
+    {% if open_run %}
+      <a class="btn btn-primary btn-sm" href="{{ url_for('test_runs.detail', run_id=open_run.id) }}">Continue run</a>
+    {% else %}
+      <a class="btn btn-primary btn-sm" href="{{ url_for('test_runs.start', test_case_id=test_case.id) }}">Run test</a>
+    {% endif %}
+  {% endif %}
+  <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('test_runs.index', test_case=test_case.id) }}">Run history</a>
   {% if editable %}
     <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('test_cases.edit', test_case_id=test_case.id) }}">Edit</a>
   {% endif %}

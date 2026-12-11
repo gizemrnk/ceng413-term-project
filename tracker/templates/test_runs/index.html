@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import status_badge, result_badge, empty_state %}
+{% block title %}Test runs{% endblock %}
+{% block heading %}Test runs{% endblock %}
+{% block subheading %}<p class="small app-muted mb-0">Every execution of a test case with the result of each step. Newest first.</p>{% endblock %}
+{% block content %}
+<form class="card app-card mb-3" method="get" action="{{ url_for('test_runs.index') }}" role="search">
+  <div class="card-body row g-2 align-items-end">
+    <div class="col-12 col-md-3">{{ form.project.label(class="form-label small") }}{{ form.project(class="form-select form-select-sm") }}</div>
+    <div class="col-12 col-md-3">{{ form.test_case.label(class="form-label small") }}{{ form.test_case(class="form-select form-select-sm") }}</div>
+    <div class="col-12 col-md-2">{{ form.sprint.label(class="form-label small") }}{{ form.sprint(class="form-select form-select-sm") }}</div>
+    <div class="col-6 col-md-2">{{ form.state.label(class="form-label small") }}{{ form.state(class="form-select form-select-sm") }}</div>
+    <div class="col-6 col-md-2 d-flex gap-2">
+      <button class="btn btn-sm btn-primary flex-fill" type="submit">Filter</button>
+      {% if filtered %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('test_runs.index') }}">Reset</a>{% endif %}
+    </div>
+  </div>
+</form>
+
+<div class="card app-card">
+  {% if summaries %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr><th>Run</th><th>Test case</th><th>Project</th><th>Sprint</th><th>Executed by</th><th>Started</th><th>Steps</th><th>Result</th><th>State</th></tr>
+        </thead>
+        <tbody>
+        {% for s in summaries %}
+          {% set run = s.run %}
+          <tr>
+            <td class="text-nowrap"><a href="{{ url_for('test_runs.detail', run_id=run.id) }}">Run #{{ run.id }}</a></td>
+            <td>
+              <a href="{{ url_for('test_cases.detail', test_case_id=run.test_case_id) }}">{{ run.test_case.key }}</a>
+              <span class="app-muted">{{ run.test_case.title }}</span>
+            </td>
+            <td class="app-muted">{{ run.test_case.project.name }}</td>
+            <td class="app-muted">
+              {% if run.sprint %}<a class="app-muted" href="{{ url_for('sprints.detail', sprint_id=run.sprint_id) }}">{{ run.sprint.name }}</a>{% else %}–{% endif %}
+            </td>
+            <td>{{ run.executed_by or "–" }}</td>
+            <td class="text-nowrap app-muted">{{ run.started_at|datetime }}</td>
+            <td class="text-nowrap">{{ s.recorded }} / {{ s.total }}</td>
+            <td>{{ result_badge(s.outcome) }}</td>
+            <td>{{ status_badge("Completed", "success") if run.completed_at else status_badge("In progress", "warning") }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% elif filtered %}
+    <div class="card-body">{{ empty_state("No matching test runs", "Try other filters.") }}</div>
+  {% else %}
+    <div class="card-body">
+      {{ empty_state("No test runs yet", "Open a test case and choose Run test to record the first result.",
+                     url_for("test_cases.index"), "Open test cases") }}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

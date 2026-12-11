@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import field %}
+{% block title %}Run {{ test_case.key }}{% endblock %}
+{% block heading %}Run test · {{ test_case.key }}{% endblock %}
+{% block subheading %}
+<nav aria-label="Breadcrumb" class="small app-muted">
+  {{ test_case.project.name }} ›
+  <a href="{{ url_for('test_cases.detail', test_case_id=test_case.id) }}">{{ test_case.key }} {{ test_case.title }}</a> › New run
+</nav>
+{% endblock %}
+{% block content %}
+<div class="card app-card app-form-card">
+  <div class="card-body">
+    <p class="small app-muted">
+      {{ test_case.steps|length }} step(s) will be copied into the run. Edits to the test case
+      afterwards do not change what you record here.
+    </p>
+    <form method="post" action="{{ url_for('test_runs.start', test_case_id=test_case.id) }}" novalidate>
+      {{ form.hidden_tag() }}
+      {{ field(form.executed_by, maxlength=120, autofocus=true, placeholder="Your name") }}
+      {{ field(form.sprint_id) }}
+      {{ field(form.notes, rows=3) }}
+      <div class="d-flex gap-2">
+        <button class="btn btn-primary" type="submit">Start run</button>
+        <a class="btn btn-outline-secondary" href="{{ url_for('test_cases.detail', test_case_id=test_case.id) }}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

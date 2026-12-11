@@ -27,6 +27,18 @@
 <span class="app-status app-status-{{ tone }}"><span class="app-status-dot"></span>{{ label }}</span>
 {%- endmacro %}
 
+{# Badge for a step result or test case status: passed, failed or not_run. #}
+{% macro result_badge(result) -%}
+{%- set meta = result_meta(result) -%}
+{{ status_badge(meta[0], meta[1]) }}
+{%- endmacro %}
+
+{# Badge for a derived requirement status: no_tests, waiting, failed or verified. #}
+{% macro requirement_status_badge(status) -%}
+{%- set meta = requirement_status_meta(status) -%}
+{{ status_badge(meta[0], meta[1]) }}
+{%- endmacro %}
+
 {% macro field(f, help=None) -%}
 <div class="mb-3">
   {{ f.label(class="form-label") }}
