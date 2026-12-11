@@ -65,4 +65,16 @@
     projectSelect.addEventListener("change", filterRequirements);
     filterRequirements();
   }
+
+  // Sprint board: reload every N seconds (data-auto-refresh) while the tab is visible,
+  // so test results recorded elsewhere show up without a manual refresh.
+  var autoRefresh = document.querySelector("[data-auto-refresh]");
+  if (autoRefresh) {
+    var seconds = parseInt(autoRefresh.getAttribute("data-auto-refresh"), 10) || 15;
+    window.setInterval(function () {
+      if (document.visibilityState === "visible") {
+        window.location.reload();
+      }
+    }, seconds * 1000);
+  }
 })();

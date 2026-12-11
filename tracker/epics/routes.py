@@ -11,6 +11,7 @@ from tracker.forms import choices
 from tracker.guards import write_enabled, write_required
 from tracker.projects.forms import ConfirmForm
 from tracker.projects.services import list_projects
+from tracker.test_runs.services import requirement_statuses
 
 bp = Blueprint("epics", __name__, url_prefix="/epics")
 
@@ -79,10 +80,12 @@ def create():
 def detail(epic_id: int):
     epic = services.get_epic(epic_id)
     editable = write_enabled() and not epic.project.is_archived
+    requirements = services.active_requirements(epic)
     return render_template(
         "epics/detail.html",
         epic=epic,
-        requirements=services.active_requirements(epic),
+        requirements=requirements,
+        statuses=requirement_statuses(requirements),
         editable=editable,
         confirm_form=ConfirmForm() if editable else None,
         priority_form=EpicPriorityForm(priority=epic.priority) if editable else None,

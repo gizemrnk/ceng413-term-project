@@ -58,6 +58,13 @@ Test, requirement and sprint statuses are calculated from the latest test run of
 each test case when a page is read (rules in PRODUCT.md). Nothing to keep in
 sync, and history (`test_runs` + `step_results`) is the single source of truth.
 
+**Latest run** = the `test_runs` row with the highest `id` for the test case,
+completed or still in progress (`completed_at IS NULL`). The id is used, not
+`started_at`, because runs created in one transaction share a timestamp. A test
+case without steps, or without any run, is "not run". Archived test cases do
+not count for a requirement; a requirement with no active test case is "no
+tests". No schema change was needed for test execution.
+
 ## Readable keys
 
 `tracker/keys.py` increments the project's counter (`epic_seq`, …) while the

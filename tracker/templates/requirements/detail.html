@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "partials/_macros.html" import icon, priority_badge, status_badge %}
+{% from "partials/_macros.html" import icon, priority_badge, status_badge, requirement_status_badge %}
 {% block title %}{{ requirement.key }}{% endblock %}
 {% block heading %}{{ requirement.key }} · {{ requirement.title }}{% endblock %}
 {% block subheading %}
@@ -20,7 +20,8 @@
       <div class="card-body">
         <div class="d-flex flex-wrap gap-2 mb-3">
           {{ priority_badge(requirement.priority) }}
-          {{ status_badge("No tests") if not requirement.active_test_cases else status_badge("Linked tests: " ~ requirement.active_test_cases|length) }}
+          {{ requirement_status_badge(status) }}
+          {% if requirement.active_test_cases %}<span class="small app-muted align-self-center">Linked tests: {{ requirement.active_test_cases|length }}</span>{% endif %}
         </div>
         <h2 class="h6">Description</h2>
         <p class="app-prewrap">{{ requirement.description or "No description." }}</p>

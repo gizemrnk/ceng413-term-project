@@ -28,6 +28,12 @@ NAV_ITEMS = (
         "section": "test_cases",
     },
     {"label": "Test Runs", "endpoint": "test_runs.index", "icon": "play", "section": "test_runs"},
+    {
+        "label": "Traceability",
+        "endpoint": "traceability.index",
+        "icon": "link",
+        "section": "traceability",
+    },
 )
 
 PRIORITY_BADGES = {

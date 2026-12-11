@@ -37,6 +37,7 @@ def create_app(overrides: dict | None = None) -> Flask:
     from tracker.sprints.routes import bp as sprints_bp
     from tracker.test_cases.routes import bp as test_cases_bp
     from tracker.test_runs.routes import bp as test_runs_bp
+    from tracker.test_runs.trace_routes import bp as traceability_bp
     from tracker.ui import register_template_helpers
 
     # Health probes first and outside CSRF: they must answer whatever else
@@ -58,6 +59,7 @@ def create_app(overrides: dict | None = None) -> Flask:
     app.register_blueprint(sprints_bp)
     app.register_blueprint(test_cases_bp)
     app.register_blueprint(test_runs_bp)
+    app.register_blueprint(traceability_bp)
 
     if app.config.get("MISSING_SETTINGS"):
         log.warning(

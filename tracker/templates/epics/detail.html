@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "partials/_macros.html" import icon, priority_badge, status_badge, empty_state %}
+{% from "partials/_macros.html" import icon, priority_badge, status_badge, requirement_status_badge, empty_state %}
 {% block title %}{{ epic.key }}{% endblock %}
 {% block heading %}{{ epic.key }} · {{ epic.title }}{% endblock %}
 {% block subheading %}
@@ -39,7 +39,7 @@
                 <td>{{ r.title }}</td>
                 <td>{{ priority_badge(r.priority) }}</td>
                 <td>{{ r.acceptance_criteria|length }}</td>
-                <td>{{ status_badge("No tests" if not r.active_test_cases else "Linked tests: " ~ r.active_test_cases|length) }}</td>
+                <td>{{ requirement_status_badge(statuses[r.id]) }}</td>
               </tr>
             {% endfor %}
             </tbody>

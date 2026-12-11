@@ -41,6 +41,9 @@ The brief gives feature blocks and numbers, not a line-by-line list.
 | Some tests have not run yet | Requirement: waiting for tests |
 
 A requirement without any linked test is shown as "No tests" (team decision).
+A test case without steps counts as "not run". The latest run counts even while
+it is still in progress, so every recorded step result changes the statuses
+right away.
 
 ## Release scope
 
@@ -60,8 +63,10 @@ delete and reorder, copy) and the "Linked test cases" part of the requirement
 page (FR-08). A test case is always linked to at least one requirement of its
 project.
 
-**Later releases:** Test Execution and Live Status modules (see AGENTS.md for
-ownership).
+**Fourth release (team member 4):** Test Execution and Live Status (FR-18 to 24):
+test runs with step results, test case and requirement statuses derived from the
+latest run, live sprint board, execution history, traceability view and the
+execution summary on the dashboard. No schema change.
 
 **Optional, not planned yet:** login and roles, evidence attachments, AI features.
 

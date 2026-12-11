@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "partials/_macros.html" import icon, priority_badge, status_badge, empty_state %}
+{% from "partials/_macros.html" import icon, priority_badge, status_badge, result_badge, empty_state %}
 {% block title %}{{ test_case.key }}{% endblock %}
 {% block heading %}{{ test_case.key }} · {{ test_case.title }}{% endblock %}
 {% block subheading %}
@@ -47,6 +47,7 @@
         <div class="d-flex flex-wrap gap-3 mb-3">
           {{ status_badge("Archived", "secondary") if test_case.is_archived else status_badge("Active", "success") }}
           <span class="small app-muted">{{ test_case.steps|length }} step(s)</span>
+          <span class="small">Latest result: {{ result_badge(status) }}</span>
           {% if test_case.copied_from %}
             <span class="small app-muted">Copied from
               <a href="{{ url_for('test_cases.detail', test_case_id=test_case.copied_from.id) }}">{{ test_case.copied_from.key }}</a></span>
@@ -144,6 +145,24 @@
           <li class="list-group-item app-muted small">No linked requirement.</li>
         {% endfor %}
       </ul>
+    </div>
+    <div class="card app-card mb-3">
+      <div class="card-header bg-transparent fw-semibold d-flex justify-content-between">
+        <span>Recent runs</span>
+        <a class="small" href="{{ url_for('test_runs.index', test_case=test_case.id) }}">All</a>
+      </div>
+      {% if recent_runs %}
+        <ul class="list-group list-group-flush">
+          {% for s in recent_runs %}
+            <li class="list-group-item d-flex justify-content-between gap-2">
+              <a href="{{ url_for('test_runs.detail', run_id=s.run.id) }}">Run #{{ s.run.id }}{{ " (in progress)" if not s.run.completed_at }}</a>
+              {{ result_badge(s.outcome) }}
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="card-body app-muted small">Never run.</div>
+      {% endif %}
     </div>
     <div class="card app-card">
       <div class="card-body small">

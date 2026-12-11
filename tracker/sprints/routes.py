@@ -16,6 +16,7 @@ from tracker.sprints.forms import (
     SprintForm,
     SprintStateForm,
 )
+from tracker.test_runs.services import requirement_statuses
 
 bp = Blueprint("sprints", __name__, url_prefix="/sprints")
 
@@ -86,6 +87,7 @@ def detail(sprint_id: int):
     return render_template(
         "sprints/detail.html",
         sprint=sprint,
+        statuses=requirement_statuses(sprint.requirements),
         editable=editable,
         add_form=add_form,
         confirm_form=ConfirmForm() if editable else None,
@@ -166,7 +168,9 @@ def remove_requirement(sprint_id: int, requirement_id: int):
 @bp.get("/<int:sprint_id>/board")
 def board_view(sprint_id: int):
     sprint = services.get_sprint(sprint_id)
-    columns = board.build_board(sprint.requirements)
+    # Statuses are derived from the latest test runs on every request: the board is always live.
+    statuses = requirement_statuses(sprint.requirements)
+    columns = board.build_board(sprint.requirements, status_of=lambda r: statuses[r.id])
     return render_template(
         "sprints/board.html",
         sprint=sprint,

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "partials/_macros.html" import icon, priority_badge, status_badge, empty_state %}
+{% from "partials/_macros.html" import icon, priority_badge, status_badge, requirement_status_badge, empty_state %}
 {% block title %}{{ sprint.name }}{% endblock %}
 {% block heading %}{{ sprint.name }}{% endblock %}
 {% block subheading %}
@@ -40,7 +40,7 @@
                 <td>{{ r.title }}</td>
                 <td class="app-muted text-nowrap"><a class="app-muted" href="{{ url_for('epics.detail', epic_id=r.epic_id) }}">{{ r.epic.key }}</a></td>
                 <td>{{ priority_badge(r.priority) }}</td>
-                <td>{{ status_badge("No tests" if not r.active_test_cases else "Linked tests: " ~ r.active_test_cases|length) }}</td>
+                <td>{{ requirement_status_badge(statuses[r.id]) }}</td>
                 {% if confirm_form %}
                   <td class="text-end">
                     <form class="d-inline" method="post"

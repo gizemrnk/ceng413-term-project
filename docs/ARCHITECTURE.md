@@ -61,10 +61,13 @@ services and reused by later modules.
 - `base.html`: responsive shell; sidebar is an off-canvas menu below 992 px.
 - `partials/_sidebar.html` reads `NAV_ITEMS` from `tracker/ui.py`; modules
   without an endpoint show as "Soon".
-- `partials/_macros.html`: `icon`, `priority_badge`, `status_badge`, `field`,
-  `empty_state`. Reuse them for a consistent look.
-- `static/js/app.js`: archive confirmation and epic filtering by project on the
-  requirement form. Every page also works without JavaScript.
+- `partials/_macros.html`: `icon`, `priority_badge`, `status_badge`,
+  `result_badge` (passed / failed / not run), `requirement_status_badge`
+  (no tests / waiting / failed / verified), `field`, `empty_state`. Reuse them
+  for a consistent look.
+- `static/js/app.js`: archive confirmation, epic filtering by project on the
+  requirement form and the sprint board refresh (`data-auto-refresh`). Every
+  page also works without JavaScript.
 
 ## Sprint board
 
@@ -72,9 +75,31 @@ services and reused by later modules.
 `build_board(requirements, status_of)` groups a sprint's requirements into the
 columns `no_tests`, `waiting`, `failed`, `verified`, and `board_summary()` counts
 them. The default `status_of` (`planning_status`) only knows whether non-archived
-tests are linked (`Requirement.active_test_cases`). The Test Execution module implements the derived requirement status
-(PRODUCT.md "Status rules") as a pure function with the same keys and passes it
-to `build_board` in `sprints.board_view`; the template needs no change.
+tests are linked (`Requirement.active_test_cases`). `sprints.board_view` passes
+the derived status from the Test Execution module
+(`test_runs.services.requirement_statuses`) as `status_of` on every request, so
+the board is always live. The board page reloads itself every 15 seconds while
+the tab is visible (`data-auto-refresh` in `static/js/app.js`).
+
+## Test execution and live status
+
+`tracker/test_runs/` (FR-18 to 24):
+
+- `status.py`: the two pure rules `derive_test_case_status` and
+  `derive_requirement_status` (PRODUCT.md "Status rules"); no database access.
+- `services.py`: starting runs, recording step results, completing runs, history
+  and the read side `latest_runs`, `case_statuses`, `requirement_statuses`.
+- `traceability.py` / `trace_routes.py`: the read-only tree epic → requirement →
+  test case → step → latest result (`/traceability`).
+
+Statuses are never stored. The **latest run** of a test case is the run with the
+highest id, completed or in progress, so a step result counts the moment it is
+saved. Starting a re-test therefore sets the test case to "not run" and the
+requirement back to "waiting for tests" until the new results are in. A test case
+has at most one run in progress; completed runs are read-only history. The
+status queries load all latest runs of a page in one query (no query per row).
+The requirement, epic, sprint, test case and dashboard pages and the sprint board
+all call `requirement_statuses` / `case_statuses`, so they always agree.
 
 ## Test cases and steps
 

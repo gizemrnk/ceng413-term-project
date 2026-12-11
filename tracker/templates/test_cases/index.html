@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "partials/_macros.html" import icon, status_badge, empty_state %}
+{% from "partials/_macros.html" import icon, status_badge, result_badge, empty_state %}
 {% block title %}Test cases{% endblock %}
 {% block heading %}Test cases{% endblock %}
 {% block subheading %}<p class="small app-muted mb-0">Tests written by QA, linked to requirements, with ordered steps.</p>{% endblock %}
@@ -31,7 +31,7 @@
     <div class="table-responsive">
       <table class="table table-hover align-middle mb-0">
         <thead>
-          <tr><th>Key</th><th>Title</th><th>Project</th><th>Requirements</th><th>Steps</th><th>Status</th></tr>
+          <tr><th>Key</th><th>Title</th><th>Project</th><th>Requirements</th><th>Steps</th><th>Last result</th><th>Status</th></tr>
         </thead>
         <tbody>
         {% for tc in test_cases %}
@@ -43,6 +43,7 @@
               {% for r in tc.requirements %}<a class="app-muted" href="{{ url_for('requirements.detail', requirement_id=r.id) }}">{{ r.key }}</a>{{ ", " if not loop.last }}{% endfor %}
             </td>
             <td>{{ tc.steps|length }}</td>
+            <td>{{ result_badge(statuses[tc.id]) }}</td>
             <td>{{ status_badge("Archived", "secondary") if tc.is_archived else status_badge("Active", "success") }}</td>
           </tr>
         {% endfor %}

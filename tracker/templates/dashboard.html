@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "partials/_macros.html" import priority_badge, status_badge, empty_state %}
+{% from "partials/_macros.html" import priority_badge, status_badge, requirement_status_badge, result_badge, empty_state %}
 {% block title %}Dashboard{% endblock %}
 {% block heading %}Dashboard{% endblock %}
 {% block subheading %}<p class="small app-muted mb-0">Traceability from epic to requirement to test case, step and result.</p>{% endblock %}
@@ -30,6 +30,40 @@
         </div>
       </div>
     {% endfor %}
+  </div>
+
+  {% set ex = overview.execution %}
+  <div class="card app-card mb-4">
+    <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
+      <span class="fw-semibold">Test execution</span>
+      <a class="small" href="{{ url_for('traceability.index') }}">Traceability</a>
+    </div>
+    <div class="card-body">
+      <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+        <div class="progress flex-grow-1 app-progress-thin" role="progressbar" aria-label="Verified requirements"
+             aria-valuenow="{{ ex.verified_percent }}" aria-valuemin="0" aria-valuemax="100">
+          <div class="progress-bar bg-success" style="width: {{ ex.verified_percent }}%"></div>
+        </div>
+        <span class="small fw-semibold">{{ ex.verified_percent }}% of requirements verified</span>
+      </div>
+      <div class="d-flex flex-wrap gap-4 small">
+        {% for key in ["verified", "failed", "waiting", "no_tests"] %}
+          <span>{{ requirement_status_badge(key) }} {{ ex.status_counts[key] }}</span>
+        {% endfor %}
+        <span class="app-muted">Test runs: {{ ex.runs }} ({{ ex.runs_in_progress }} in progress)</span>
+      </div>
+      {% if ex.recent_runs %}
+        <ul class="list-unstyled small mt-3 mb-0">
+          {% for s in ex.recent_runs %}
+            <li class="d-flex flex-wrap gap-2">
+              <a href="{{ url_for('test_runs.detail', run_id=s.run.id) }}">Run #{{ s.run.id }}</a>
+              <span>{{ s.run.test_case.key }} · {{ s.run.test_case.title }}</span>
+              <span class="ms-auto">{{ result_badge(s.outcome) }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </div>
   </div>
 {% endif %}
 
@@ -70,7 +104,8 @@
         <li class="list-group-item d-flex justify-content-between"><a href="{{ url_for('epics.index') }}">Epics</a>{{ status_badge("Available", "success") }}</li>
         <li class="list-group-item d-flex justify-content-between"><a href="{{ url_for('sprints.index') }}">Sprints and sprint board</a>{{ status_badge("Available", "success") }}</li>
         <li class="list-group-item d-flex justify-content-between"><a href="{{ url_for('test_cases.index') }}">Test cases and steps</a>{{ status_badge("Available", "success") }}</li>
-        <li class="list-group-item d-flex justify-content-between"><span>Test execution and live status</span>{{ status_badge("Coming soon") }}</li>
+        <li class="list-group-item d-flex justify-content-between"><a href="{{ url_for('test_runs.index') }}">Test execution and live status</a>{{ status_badge("Available", "success") }}</li>
+        <li class="list-group-item d-flex justify-content-between"><a href="{{ url_for('traceability.index') }}">Traceability</a>{{ status_badge("Available", "success") }}</li>
       </ul>
     </div>
   </div>

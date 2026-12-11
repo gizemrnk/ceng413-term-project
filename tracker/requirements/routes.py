@@ -11,6 +11,7 @@ from tracker.guards import write_required
 from tracker.projects.services import list_projects
 from tracker.requirements import services
 from tracker.requirements.forms import RequirementFilterForm, RequirementForm
+from tracker.test_runs.services import requirement_statuses
 
 bp = Blueprint("requirements", __name__, url_prefix="/requirements")
 
@@ -41,6 +42,7 @@ def index():
         "requirements/index.html",
         form=form,
         requirements=requirements,
+        statuses=requirement_statuses(requirements),
         has_projects=bool(projects),
         filtered=any([filters.project_id, filters.epic_id, filters.priority, filters.search]),
     )
@@ -83,7 +85,11 @@ def create():
 @bp.get("/<int:requirement_id>")
 def detail(requirement_id: int):
     requirement = services.get_requirement(requirement_id)
-    return render_template("requirements/detail.html", requirement=requirement)
+    return render_template(
+        "requirements/detail.html",
+        requirement=requirement,
+        status=requirement_statuses([requirement])[requirement.id],
+    )
 
 
 @bp.route("/<int:requirement_id>/edit", methods=["GET", "POST"])

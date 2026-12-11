@@ -19,7 +19,7 @@ the code **in the same change** (a feature row, a table, a rule).
 | 1 | Foundation, database design and all migrations, Docker, CI/CD, Projects, Requirements, minimal epic create/select | everything that exists in the first release |
 | 2 | Complete Epic module (FR-04), Sprint (FR-14 to 17), sprint board infrastructure | extend `tracker/epics/`, `tracker/sprints/` |
 | 3 | Test Case (FR-09 to 13), linked tests on the requirement page (FR-08) | `tracker/test_cases/` |
-| 4 | Test Execution and Live Status (FR-18 to 24) | new package `tracker/test_runs/` |
+| 4 | Test Execution and Live Status (FR-18 to 24), done | `tracker/test_runs/` |
 
 The database already contains every table for all modules. Later modules add
 routes, services, forms and templates; they change the schema only with a new
@@ -57,8 +57,10 @@ migration.
   (`priority_badge`, `status_badge`, `field`, `empty_state`).
 - Turn the sidebar entry on by setting its `endpoint` in `tracker/ui.py`.
 - Statuses (test, requirement, sprint) are **derived** from the latest test runs
-  when read, not stored. Implement the rules from the brief as pure, unit-tested
-  functions (planned for the Test Execution module).
+  when read, not stored. The rules are pure, unit-tested functions in
+  `tracker/test_runs/status.py`; pages get statuses from
+  `tracker.test_runs.services.requirement_statuses` / `case_statuses` instead of
+  recomputing them.
 
 ## Future login (optional feature, not in this release)
 

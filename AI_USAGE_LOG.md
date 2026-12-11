@@ -125,3 +125,46 @@ PRODUCT.md, README.md, AI_USAGE_LOG.md and docs/ were given to the AI first.
 4. **No Docker locally.** The AI environment has no Docker daemon, so the image
    was not built locally (the Dockerfile is unchanged). The Docker build and
    smoke test run in GitHub Actions and in the VibeHub build.
+
+## 2026-12-12 · Fourth release (team member 4: Mustafa Buğra Yılmaz, Test Execution and Live Status)
+
+**Tool:** Claude (Anthropic) in the Claude desktop app, editing the local clone
+through a filesystem connector; VibeHub guidance through the VibeHub MCP
+connector. The brief, AGENTS.md, PRODUCT.md, README.md and docs/ were read first.
+The AI could not run Python, PostgreSQL or Docker itself: every check below was
+run by Buğra on his machine and the output was given back to the AI.
+
+| Task | AI output | Human review / decisions |
+|---|---|---|
+| Scope and plan | Plan for FR-18 to 24 with exact file names, in three phases | Buğra confirmed the edge cases: a test case without steps is "not run"; a requirement without active test cases stays "No tests" (existing column and team decision kept, tests of members 2 and 3 not changed); the latest run includes runs still in progress, so a step result counts at once |
+| Phase 1: rules | `tracker/test_runs/status.py` (two pure rules), the latest-run read side, `tests/test_status_rules.py` (37 tests) | Buğra ran Ruff, Pytest (180 passed, 98.63% coverage), Bandit and detect-secrets |
+| Phase 2: execution | Start a run (steps copied into `step_results`), record Pass / Fail / Reset per step, complete a run, history with filters, run pages, "Run test" button, sidebar entry; `tests/test_test_runs.py` | Rules proposed by the AI and accepted by Buğra: one run in progress per test case, a run can be completed only when every step has a result, completed runs are read-only. Buğra tested it in the browser: a failed step turned the requirement to "Failed" before the run was completed |
+| Phase 3: live status | Sprint board uses the derived status on every request and refreshes every 15 seconds; derived badges on requirement, epic, sprint and test case pages; `/traceability` (epic, requirement, test case, step, latest result); dashboard summary; `tests/test_traceability.py` and `tests/test_integration_demo_flow.py` (demo flow through the real pages) | Pending at the time of writing: full local checks and VibeHub build. No schema change and no migration in this release |
+| Docs | FEATURES (FR-18 to 24 split into rows, all done), ARCHITECTURE, DATABASE (latest-run rule), PRODUCT, AGENTS | Buğra reviewed the wording |
+
+### Mistakes made by the AI (found and fixed)
+
+1. **Wrong database port in the first test instructions.** The first
+   `TEST_DATABASE_URL` used port 5432 (the CI port); the README's local test
+   container uses 55432. Buğra's command printed nothing useful; fixed after
+   re-reading the README.
+2. **First plan removed the "No tests" column.** The plan treated "no linked
+   test" like "waiting for tests". Buğra rejected it, because the column and the
+   decision are in PRODUCT.md and members 2 and 3 have tests for it. The rules
+   now return `no_tests` for zero active test cases.
+3. **Wrong file count.** The AI said 17 files (11 new, 6 changed) for the phase 2
+   commit; `git diff --cached --stat` showed 16 (10 new, 6 changed).
+4. **Two defects caught by self-review before the first run.** Three lines were
+   longer than 100 characters (Ruff E501), and `record_step_result` assigned the
+   result before it validated `actual_result`, so an invalid text could leave a
+   half-changed object. Validation now happens before any assignment.
+5. **Test helper left runs open.** In `tests/test_traceability.py` two tests
+   started a second run while the first was still in progress, which the one-open-run
+   rule correctly refuses. Found by Pytest (2 failed, 212 passed); the helper now
+   completes the first run. The application code was right.
+6. **Commit message trailers.** The AI added `Co-Authored-By` and session lines
+   to the suggested commit. Buğra asked whether they were needed; no VibeHub, CI or
+   course rule requires them, so they were removed. This log is where AI use is
+   recorded.
+7. **Git pager.** `git diff --cached --stat` opened a pager and blocked the
+   terminal; the AI then switched to `git --no-pager` in later commands.

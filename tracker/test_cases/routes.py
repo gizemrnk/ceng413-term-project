@@ -45,10 +45,12 @@ def index():
             search=form.q.data or None,
             include_archived=bool(form.archived.data),
         )
+    test_cases = services.list_test_cases(filters)
     return render_template(
         "test_cases/index.html",
         form=form,
-        test_cases=services.list_test_cases(filters),
+        test_cases=test_cases,
+        statuses=run_services.case_statuses(test_cases),
         has_projects=bool(projects),
         filtered=any([filters.project_id, filters.requirement_id, filters.search]),
         show_archived=filters.include_archived,
@@ -113,6 +115,11 @@ def detail(test_case_id: int):
         can_manage=can_manage,
         can_run=can_run,
         open_run=run_services.open_run(test_case.id) if can_run else None,
+        status=run_services.case_statuses([test_case])[test_case.id],
+        recent_runs=[
+            run_services.summarize(run)
+            for run in run_services.list_runs(run_services.RunFilter(test_case_id=test_case.id))[:5]
+        ],
         step_form=StepForm() if editable else None,
         move_form=StepMoveForm() if editable else None,
         confirm_form=ConfirmForm() if can_manage else None,

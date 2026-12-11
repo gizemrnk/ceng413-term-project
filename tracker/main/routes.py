@@ -10,7 +10,9 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import selectinload
 
 from tracker.extensions import db
-from tracker.models import Epic, Project, Requirement, Sprint, TestCase
+from tracker.models import Epic, Project, Requirement, Sprint, TestCase, TestRun
+from tracker.sprints.board import STATUS_KEYS
+from tracker.test_runs import services as run_services
 
 bp = Blueprint("main", __name__)
 log = logging.getLogger(__name__)
@@ -37,6 +39,37 @@ def _active_sprint_count() -> int:
     return db.session.scalar(query) or 0
 
 
+def _run_count(*conditions) -> int:
+    """Runs of test cases in active projects (archived projects are hidden everywhere)."""
+    query = (
+        select(func.count())
+        .select_from(TestRun)
+        .join(TestRun.test_case)
+        .join(TestCase.project)
+        .where(Project.archived_at.is_(None), *conditions)
+    )
+    return db.session.scalar(query) or 0
+
+
+def _execution_overview() -> dict:
+    """Test execution numbers: derived requirement statuses and run counts."""
+    requirements = db.session.scalars(
+        select(Requirement)
+        .join(Requirement.project)
+        .options(selectinload(Requirement.test_cases))
+        .where(Project.archived_at.is_(None), Requirement.archived_at.is_(None))
+    ).all()
+    statuses = list(run_services.requirement_statuses(requirements).values())
+    counts = {key: statuses.count(key) for key in STATUS_KEYS}
+    return {
+        "status_counts": counts,
+        "verified_percent": round(100 * counts["verified"] / len(statuses)) if statuses else 0,
+        "runs": _run_count(),
+        "runs_in_progress": _run_count(TestRun.completed_at.is_(None)),
+        "recent_runs": [run_services.summarize(r) for r in run_services.list_runs()[:5]],
+    }
+
+
 def _overview() -> dict | None:
     """Counts and recent items, or None when the database is unavailable."""
     if not current_app.config.get("DATABASE_CONFIGURED"):
@@ -57,6 +90,7 @@ def _overview() -> dict | None:
             "active_sprints": _active_sprint_count(),
             "test_cases": _active_count(TestCase, TestCase.project),
             "recent_requirements": recent,
+            "execution": _execution_overview(),
         }
     except SQLAlchemyError:
         log.warning("Dashboard: database is not reachable")
