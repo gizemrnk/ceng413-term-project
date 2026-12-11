@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import field, empty_state %}
+{% set title_text = "Edit " ~ test_case.key if test_case else "New test case" %}
+{% block title %}{{ title_text }}{% endblock %}
+{% block heading %}{{ title_text }}{% endblock %}
+{% block content %}
+<div class="card app-card app-form-card">
+  <div class="card-body">
+    {% if not test_case and not projects %}
+      {{ empty_state("No active project", "Create a project and write requirements before adding test cases.",
+                     url_for("projects.create"), "New project") }}
+    {% else %}
+      <form method="post" novalidate>
+        {{ form.hidden_tag() }}
+        {% if test_case %}
+          <div class="mb-3">
+            <span class="form-label d-block">Project</span>
+            <span class="fw-semibold">{{ test_case.project.name }}</span>
+          </div>
+        {% else %}
+          {{ field(form.project_id, **{"data-project-select": "1"}) }}
+        {% endif %}
+
+        {{ field(form.title, maxlength=200, placeholder="User logs in with a valid password") }}
+        {{ field(form.description, rows=3) }}
+        {{ field(form.preconditions, rows=2) }}
+
+        <fieldset class="mb-3">
+          <legend class="form-label fs-6">{{ form.requirement_ids.label.text }}</legend>
+          {% set selected = form.requirement_ids.data or [] %}
+          <div class="app-check-list{{ ' is-invalid border-danger' if form.requirement_ids.errors }}" data-requirement-list="1">
+            {% for r in requirements %}
+              <div class="form-check" data-project-id="{{ r.project_id }}">
+                <input class="form-check-input" type="checkbox" name="requirement_ids"
+                       value="{{ r.id }}" id="req-{{ r.id }}" {{ "checked" if r.id in selected }}>
+                <label class="form-check-label small" for="req-{{ r.id }}">
+                  {{ r.key }} · {{ r.title }}{% if not test_case %} <span class="app-muted">({{ r.project.name }})</span>{% endif %}
+                </label>
+              </div>
+            {% else %}
+              <p class="small app-muted mb-0">This project has no active requirement yet.
+                <a href="{{ url_for('requirements.create') }}">Write a requirement</a> first.</p>
+            {% endfor %}
+          </div>
+          <div class="form-text">Choose one or more requirements of the same project.</div>
+          {% for error in form.requirement_ids.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+        </fieldset>
+
+        <div class="d-flex gap-2">
+          <button class="btn btn-primary" type="submit">{{ "Save changes" if test_case else "Create test case" }}</button>
+          <a class="btn btn-outline-secondary"
+             href="{{ url_for('test_cases.detail', test_case_id=test_case.id) if test_case else url_for('test_cases.index') }}">Cancel</a>
+        </div>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

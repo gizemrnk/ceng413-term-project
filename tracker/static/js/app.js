@@ -41,4 +41,28 @@
     projectSelect.addEventListener("change", filterEpics);
     filterEpics();
   }
+
+  // Test case form: only offer requirements of the selected project.
+  var requirementList = document.querySelector("[data-requirement-list]");
+
+  function filterRequirements() {
+    if (!projectSelect || !requirementList) {
+      return;
+    }
+    var projectId = projectSelect.value;
+    requirementList.querySelectorAll("[data-project-id]").forEach(function (item) {
+      var visible = item.getAttribute("data-project-id") === projectId;
+      var box = item.querySelector("input");
+      item.hidden = !visible;
+      box.disabled = !visible;
+      if (!visible) {
+        box.checked = false;
+      }
+    });
+  }
+
+  if (projectSelect && requirementList) {
+    projectSelect.addEventListener("change", filterRequirements);
+    filterRequirements();
+  }
 })();

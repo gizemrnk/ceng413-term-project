@@ -38,8 +38,12 @@ class BoardColumn:
 
 
 def planning_status(requirement) -> str:
-    """Status known before any test has run: "no_tests" or "waiting"."""
-    return "waiting" if requirement.test_cases else "no_tests"
+    """Status known before any test has run: "no_tests" or "waiting".
+
+    Archived test cases do not count (``active_test_cases`` on the model).
+    """
+    tests = getattr(requirement, "active_test_cases", requirement.test_cases)
+    return "waiting" if tests else "no_tests"
 
 
 def build_board(

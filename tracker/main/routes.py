@@ -10,7 +10,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import selectinload
 
 from tracker.extensions import db
-from tracker.models import Epic, Project, Requirement, Sprint
+from tracker.models import Epic, Project, Requirement, Sprint, TestCase
 
 bp = Blueprint("main", __name__)
 log = logging.getLogger(__name__)
@@ -55,6 +55,7 @@ def _overview() -> dict | None:
             "epics": _active_count(Epic, Epic.project),
             "requirements": _active_count(Requirement, Requirement.project),
             "active_sprints": _active_sprint_count(),
+            "test_cases": _active_count(TestCase, TestCase.project),
             "recent_requirements": recent,
         }
     except SQLAlchemyError:

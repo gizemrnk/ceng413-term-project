@@ -64,6 +64,11 @@ class Requirement(IdMixin, TimestampMixin, ArchivableMixin, db.Model):
         secondary="sprint_requirements", back_populates="requirements", order_by="Sprint.id"
     )
 
+    @property
+    def active_test_cases(self) -> list[TestCase]:
+        """Linked test cases that are not archived (archived ones keep the link for history)."""
+        return [test_case for test_case in self.test_cases if not test_case.is_archived]
+
     def __repr__(self) -> str:
         return f"<Requirement {self.key}>"
 

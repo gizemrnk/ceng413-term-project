@@ -38,7 +38,7 @@
                   <span class="fw-semibold">{{ r.key }}</span>{{ priority_badge(r.priority) }}
                 </span>
                 <span class="d-block small">{{ r.title }}</span>
-                <span class="d-block small app-muted">{{ r.epic.key }} · {{ r.test_cases|length }} test case(s)</span>
+                <span class="d-block small app-muted">{{ r.epic.key }} · {{ r.active_test_cases|length }} test case(s)</span>
               </a>
             {% else %}
               <p class="small app-muted mb-0">Nothing here.</p>

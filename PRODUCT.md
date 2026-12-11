@@ -54,8 +54,14 @@ with requirements, edit, priority, archive/restore), Sprint module (FR-14 to 17:
 create, edit, list, add/remove requirements, states) and the sprint board
 infrastructure that the Test Execution module fills with live statuses.
 
-**Later releases:** Test Case, Test Execution and Live Status modules (see
-AGENTS.md for ownership).
+**Third release (team member 3):** Test Case module (FR-09 to 13: create, list,
+edit, archive/restore, link to requirements, ordered steps with add, edit,
+delete and reorder, copy) and the "Linked test cases" part of the requirement
+page (FR-08). A test case is always linked to at least one requirement of its
+project.
+
+**Later releases:** Test Execution and Live Status modules (see AGENTS.md for
+ownership).
 
 **Optional, not planned yet:** login and roles, evidence attachments, AI features.
 

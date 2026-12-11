@@ -19,7 +19,12 @@ NAV_ITEMS = (
         "section": "requirements",
     },
     {"label": "Sprints", "endpoint": "sprints.index", "icon": "calendar", "section": "sprints"},
-    {"label": "Test Cases", "endpoint": None, "icon": "check", "section": "test_cases"},
+    {
+        "label": "Test Cases",
+        "endpoint": "test_cases.index",
+        "icon": "check",
+        "section": "test_cases",
+    },
     {"label": "Test Runs", "endpoint": None, "icon": "play", "section": "test_runs"},
 )
 

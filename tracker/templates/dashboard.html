@@ -18,8 +18,9 @@
         ("Epics", overview.epics, url_for("epics.index")),
         ("Requirements", overview.requirements, url_for("requirements.index")),
         ("Active sprints", overview.active_sprints, url_for("sprints.index", state="active")),
+        ("Test cases", overview.test_cases, url_for("test_cases.index")),
     ] %}
-      <div class="col-12 col-sm-6 col-xl-3">
+      <div class="col-12 col-sm-6 col-xl">
         <div class="card app-card h-100">
           <div class="card-body">
             <div class="small app-muted">{{ label }}</div>
@@ -68,7 +69,7 @@
         <li class="list-group-item d-flex justify-content-between"><a href="{{ url_for('requirements.index') }}">Requirements</a>{{ status_badge("Available", "success") }}</li>
         <li class="list-group-item d-flex justify-content-between"><a href="{{ url_for('epics.index') }}">Epics</a>{{ status_badge("Available", "success") }}</li>
         <li class="list-group-item d-flex justify-content-between"><a href="{{ url_for('sprints.index') }}">Sprints and sprint board</a>{{ status_badge("Available", "success") }}</li>
-        <li class="list-group-item d-flex justify-content-between"><span>Test cases</span>{{ status_badge("Coming soon") }}</li>
+        <li class="list-group-item d-flex justify-content-between"><a href="{{ url_for('test_cases.index') }}">Test cases and steps</a>{{ status_badge("Available", "success") }}</li>
         <li class="list-group-item d-flex justify-content-between"><span>Test execution and live status</span>{{ status_badge("Coming soon") }}</li>
       </ul>
     </div>

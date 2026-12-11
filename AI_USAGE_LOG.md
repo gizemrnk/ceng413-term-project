@@ -93,3 +93,35 @@ PRODUCT.md and docs/ were given to the AI first.
    continue to the requirement form. Now it opens the new epic page unless the
    form was opened from the requirement pages. The existing test was changed to
    match.
+
+## 2026-12-11 · Third release (team member 3: Omer, Test Cases and Test Steps)
+
+**Tool:** Claude (Anthropic) in the Claude desktop app with access to the local
+clone, VibeHub guidance and build tools through the VibeHub MCP connector. The
+task split document (Turkish), the teacher's TermProject slides, AGENTS.md,
+PRODUCT.md, README.md, AI_USAGE_LOG.md and docs/ were given to the AI first.
+
+| Task | AI output | Human review / decisions |
+|---|---|---|
+| Scope and plan | Plan for FR-09 to 13 and the FR-08 requirement view, checked against slide 5 ("Test cases: link to requirements, ordered steps, copy") | Omer approved the plan before any code was written, including the rule that every test case is linked to at least one requirement of its project |
+| Test Case module | `tracker/test_cases/`: list with filters, create, edit, archive/restore, requirement links, copy, steps (add, edit, delete, move up/down) | No schema change, no migration: the tables from the first release were used as designed. Pending: Omer reviews every changed file before the commit |
+| Integration | Sidebar entry, dashboard count, "Linked test cases" on the requirement page with "New test case", `Requirement.active_test_cases` so archived test cases do not count on requirement pages and the sprint board | Small change in `tracker/sprints/board.py` (owned by team member 2): `planning_status` now ignores archived test cases; existing sprint tests unchanged and passing |
+| Tests and docs | `tests/test_test_cases.py` (25 tests), FEATURES (FR-08 to 13 done), PRODUCT, AGENTS, ARCHITECTURE | Locally on PostgreSQL 16: 143 tests passed, coverage 98.6%; Ruff, `db check`, Bandit, pip-audit and detect-secrets clean |
+
+### Mistakes and limits
+
+1. **Session order warning when linking requirements.** The first version linked
+   requirements to a new test case before adding it to the session, so
+   SQLAlchemy warned during autoflush ("not in session") when the copy loop read
+   the source steps. Found by running the tests with warnings as errors; the new
+   test case is now added to the session first.
+2. **Unknown step returned 200 instead of 404.** `NotFoundError` is a subclass of
+   `ServiceError`, so the delete route caught it and showed a message. Found by a
+   test; the step and move routes now look the step up first and answer 404.
+3. **Risky first draft of "move step".** It swapped two items inside the steps
+   relationship list; with the `delete-orphan` cascade that can delete a step.
+   Found in review before the code ran; the final version swaps only the two
+   position values in one transaction.
+4. **No Docker locally.** The AI environment has no Docker daemon, so the image
+   was not built locally (the Dockerfile is unchanged). The Docker build and
+   smoke test run in GitHub Actions and in the VibeHub build.

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import icon, status_badge, empty_state %}
+{% block title %}Test cases{% endblock %}
+{% block heading %}Test cases{% endblock %}
+{% block subheading %}<p class="small app-muted mb-0">Tests written by QA, linked to requirements, with ordered steps.</p>{% endblock %}
+{% block actions %}
+  {% if write_enabled and has_projects %}
+    <a class="btn btn-primary btn-sm" href="{{ url_for('test_cases.create', project_id=form.project.data or '') }}">{{ icon("plus") }} New test case</a>
+  {% endif %}
+{% endblock %}
+{% block content %}
+<form class="card app-card mb-3" method="get" action="{{ url_for('test_cases.index') }}" role="search">
+  <div class="card-body row g-2 align-items-end">
+    <div class="col-12 col-md-3">{{ form.project.label(class="form-label small") }}{{ form.project(class="form-select form-select-sm") }}</div>
+    <div class="col-12 col-md-3">{{ form.requirement.label(class="form-label small") }}{{ form.requirement(class="form-select form-select-sm") }}</div>
+    <div class="col-6 col-md-2">{{ form.q.label(class="form-label small") }}{{ form.q(class="form-control form-control-sm", placeholder="Key or text") }}</div>
+    <div class="col-6 col-md-2">
+      <div class="form-check mb-1">
+        {{ form.archived(class="form-check-input", value="1") }}{{ form.archived.label(class="form-check-label small") }}
+      </div>
+    </div>
+    <div class="col-12 col-md-2 d-flex gap-2">
+      <button class="btn btn-sm btn-primary flex-fill" type="submit">Filter</button>
+      {% if filtered or show_archived %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('test_cases.index') }}">Reset</a>{% endif %}
+    </div>
+  </div>
+</form>
+
+<div class="card app-card">
+  {% if test_cases %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr><th>Key</th><th>Title</th><th>Project</th><th>Requirements</th><th>Steps</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+        {% for tc in test_cases %}
+          <tr class="{{ 'app-row-archived' if tc.is_archived }}">
+            <td class="text-nowrap"><a href="{{ url_for('test_cases.detail', test_case_id=tc.id) }}">{{ tc.key }}</a></td>
+            <td>{{ tc.title }}</td>
+            <td class="app-muted">{{ tc.project.name }}</td>
+            <td class="app-muted">
+              {% for r in tc.requirements %}<a class="app-muted" href="{{ url_for('requirements.detail', requirement_id=r.id) }}">{{ r.key }}</a>{{ ", " if not loop.last }}{% endfor %}
+            </td>
+            <td>{{ tc.steps|length }}</td>
+            <td>{{ status_badge("Archived", "secondary") if tc.is_archived else status_badge("Active", "success") }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% elif filtered %}
+    <div class="card-body">{{ empty_state("No matching test cases", "Try other filters.") }}</div>
+  {% else %}
+    <div class="card-body">
+      {{ empty_state("No test cases yet", "A test case checks one or more requirements with ordered steps.",
+                     url_for("test_cases.create") if write_enabled and has_projects else None, "New test case") }}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

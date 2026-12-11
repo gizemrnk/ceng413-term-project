@@ -17,8 +17,9 @@ the code **in the same change** (a feature row, a table, a rule).
 | Order | Scope | Code |
 |---|---|---|
 | 1 | Foundation, database design and all migrations, Docker, CI/CD, Projects, Requirements, minimal epic create/select | everything that exists in the first release |
-| 2 | Complete Epic module (FR-04) | extend `tracker/epics/` |
-| 3+ | Sprint (FR-14 to 17), Test Case (FR-09 to 13), Test Execution and Live Status (FR-18 to 24) | new packages next to `tracker/projects/` |
+| 2 | Complete Epic module (FR-04), Sprint (FR-14 to 17), sprint board infrastructure | extend `tracker/epics/`, `tracker/sprints/` |
+| 3 | Test Case (FR-09 to 13), linked tests on the requirement page (FR-08) | `tracker/test_cases/` |
+| 4 | Test Execution and Live Status (FR-18 to 24) | new package `tracker/test_runs/` |
 
 The database already contains every table for all modules. Later modules add
 routes, services, forms and templates; they change the schema only with a new

@@ -39,7 +39,7 @@
                 <td>{{ r.title }}</td>
                 <td>{{ priority_badge(r.priority) }}</td>
                 <td>{{ r.acceptance_criteria|length }}</td>
-                <td>{{ status_badge("No tests" if not r.test_cases else "Linked tests: " ~ r.test_cases|length) }}</td>
+                <td>{{ status_badge("No tests" if not r.active_test_cases else "Linked tests: " ~ r.active_test_cases|length) }}</td>
               </tr>
             {% endfor %}
             </tbody>

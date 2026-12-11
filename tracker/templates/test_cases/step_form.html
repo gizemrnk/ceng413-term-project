@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import field %}
+{% set test_case = step.test_case %}
+{% block title %}Edit step {{ step.position }} · {{ test_case.key }}{% endblock %}
+{% block heading %}Edit step {{ step.position }}{% endblock %}
+{% block subheading %}
+<nav aria-label="Breadcrumb" class="small app-muted">
+  <a href="{{ url_for('test_cases.detail', test_case_id=test_case.id) }}">{{ test_case.key }} · {{ test_case.title }}</a> › Step {{ step.position }}
+</nav>
+{% endblock %}
+{% block content %}
+<div class="card app-card app-form-card">
+  <div class="card-body">
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      {{ field(form.action, rows=3, autofocus=true) }}
+      {{ field(form.expected_result, rows=3) }}
+      <div class="d-flex gap-2">
+        <button class="btn btn-primary" type="submit">Save step</button>
+        <a class="btn btn-outline-secondary" href="{{ url_for('test_cases.detail', test_case_id=test_case.id) }}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

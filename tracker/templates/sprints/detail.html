@@ -40,7 +40,7 @@
                 <td>{{ r.title }}</td>
                 <td class="app-muted text-nowrap"><a class="app-muted" href="{{ url_for('epics.detail', epic_id=r.epic_id) }}">{{ r.epic.key }}</a></td>
                 <td>{{ priority_badge(r.priority) }}</td>
-                <td>{{ status_badge("No tests" if not r.test_cases else "Linked tests: " ~ r.test_cases|length) }}</td>
+                <td>{{ status_badge("No tests" if not r.active_test_cases else "Linked tests: " ~ r.active_test_cases|length) }}</td>
                 {% if confirm_form %}
                   <td class="text-end">
                     <form class="d-inline" method="post"

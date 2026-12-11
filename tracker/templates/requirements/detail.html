@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "partials/_macros.html" import priority_badge, status_badge %}
+{% from "partials/_macros.html" import icon, priority_badge, status_badge %}
 {% block title %}{{ requirement.key }}{% endblock %}
 {% block heading %}{{ requirement.key }} · {{ requirement.title }}{% endblock %}
 {% block subheading %}
@@ -20,7 +20,7 @@
       <div class="card-body">
         <div class="d-flex flex-wrap gap-2 mb-3">
           {{ priority_badge(requirement.priority) }}
-          {{ status_badge("No tests") if not requirement.test_cases else status_badge("Linked tests: " ~ requirement.test_cases|length) }}
+          {{ status_badge("No tests") if not requirement.active_test_cases else status_badge("Linked tests: " ~ requirement.active_test_cases|length) }}
         </div>
         <h2 class="h6">Description</h2>
         <p class="app-prewrap">{{ requirement.description or "No description." }}</p>
@@ -39,13 +39,24 @@
   </div>
   <div class="col-12 col-xl-4">
     <div class="card app-card mb-3">
-      <div class="card-header bg-transparent fw-semibold">Linked test cases</div>
+      <div class="card-header bg-transparent fw-semibold d-flex justify-content-between align-items-center">
+        <span>Linked test cases ({{ requirement.active_test_cases|length }})</span>
+        {% if write_enabled and not requirement.project.is_archived and not requirement.is_archived %}
+          <a class="btn btn-outline-secondary btn-sm"
+             href="{{ url_for('test_cases.create', requirement_id=requirement.id) }}">{{ icon("plus") }} New test case</a>
+        {% endif %}
+      </div>
       {% if requirement.test_cases %}
         <ul class="list-group list-group-flush">
-          {% for tc in requirement.test_cases %}<li class="list-group-item">{{ tc.key }} · {{ tc.title }}</li>{% endfor %}
+          {% for tc in requirement.test_cases %}
+            <li class="list-group-item d-flex justify-content-between gap-2 {{ 'app-row-archived' if tc.is_archived }}">
+              <a href="{{ url_for('test_cases.detail', test_case_id=tc.id) }}">{{ tc.key }} · {{ tc.title }}</a>
+              <span class="app-muted small text-nowrap">{{ "Archived" if tc.is_archived else tc.steps|length ~ " step(s)" }}</span>
+            </li>
+          {% endfor %}
         </ul>
       {% else %}
-        <div class="card-body app-muted small">No test cases are linked yet. Test cases arrive with the Test Case module.</div>
+        <div class="card-body app-muted small">No test cases are linked yet.</div>
       {% endif %}
     </div>
     <div class="card app-card mb-3">

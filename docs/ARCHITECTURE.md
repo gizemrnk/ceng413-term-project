@@ -71,10 +71,22 @@ services and reused by later modules.
 `tracker/sprints/board.py` holds pure functions (no database access):
 `build_board(requirements, status_of)` groups a sprint's requirements into the
 columns `no_tests`, `waiting`, `failed`, `verified`, and `board_summary()` counts
-them. The default `status_of` (`planning_status`) only knows whether tests are
-linked. The Test Execution module implements the derived requirement status
+them. The default `status_of` (`planning_status`) only knows whether non-archived
+tests are linked (`Requirement.active_test_cases`). The Test Execution module implements the derived requirement status
 (PRODUCT.md "Status rules") as a pure function with the same keys and passes it
 to `build_board` in `sprints.board_view`; the template needs no change.
+
+## Test cases and steps
+
+`tracker/test_cases/services.py` holds the rules (FR-09 to 13). Steps are
+always numbered 1..n: deleting a step renumbers the rest, and moving a step
+swaps the positions of two steps in one transaction, which works because the
+`(test_case_id, position)` unique constraint is checked at commit time
+(`DEFERRABLE INITIALLY DEFERRED`). Test cases are archived, never deleted, since
+test runs point at them. `Requirement.active_test_cases` leaves archived test
+cases out; the requirement pages and the sprint board count only those. The
+Test Execution module copies the step text into `step_results` at run time, so
+editing or deleting a step later does not change recorded results.
 
 ## Adding a module (checklist)
 
