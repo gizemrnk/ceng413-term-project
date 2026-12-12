@@ -139,7 +139,7 @@ run by Buğra on his machine and the output was given back to the AI.
 | Scope and plan | Plan for FR-18 to 24 with exact file names, in three phases | Buğra confirmed the edge cases: a test case without steps is "not run"; a requirement without active test cases stays "No tests" (existing column and team decision kept, tests of members 2 and 3 not changed); the latest run includes runs still in progress, so a step result counts at once |
 | Phase 1: rules | `tracker/test_runs/status.py` (two pure rules), the latest-run read side, `tests/test_status_rules.py` (37 tests) | Buğra ran Ruff, Pytest (180 passed, 98.63% coverage), Bandit and detect-secrets |
 | Phase 2: execution | Start a run (steps copied into `step_results`), record Pass / Fail / Reset per step, complete a run, history with filters, run pages, "Run test" button, sidebar entry; `tests/test_test_runs.py` | Rules proposed by the AI and accepted by Buğra: one run in progress per test case, a run can be completed only when every step has a result, completed runs are read-only. Buğra tested it in the browser: a failed step turned the requirement to "Failed" before the run was completed |
-| Phase 3: live status | Sprint board uses the derived status on every request and refreshes every 15 seconds; derived badges on requirement, epic, sprint and test case pages; `/traceability` (epic, requirement, test case, step, latest result); dashboard summary; `tests/test_traceability.py` and `tests/test_integration_demo_flow.py` (demo flow through the real pages) | Pending at the time of writing: full local checks and VibeHub build. No schema change and no migration in this release |
+| Phase 3: live status | Sprint board uses the derived status on every request and refreshes every 15 seconds; derived badges on requirement, epic, sprint and test case pages; `/traceability` (epic, requirement, test case, step, latest result); dashboard summary; `tests/test_traceability.py` and `tests/test_integration_demo_flow.py` (demo flow through the real pages) | Pending at the time of writing: full local checks and VibeHub build. Verified later (final review, 2026-12-12): commit `8715762` was built and deployed on VibeHub as release `20261211.2`, it is the running version, and VibeHub reports no fixable vulnerabilities for it; the full suite passed locally on the isolated test database (215 tests, 98.83% coverage). No schema change and no migration in this release |
 | Docs | FEATURES (FR-18 to 24 split into rows, all done), ARCHITECTURE, DATABASE (latest-run rule), PRODUCT, AGENTS | Buğra reviewed the wording |
 
 ### Mistakes made by the AI (found and fixed)
@@ -168,3 +168,31 @@ run by Buğra on his machine and the output was given back to the AI.
    recorded.
 7. **Git pager.** `git diff --cached --stat` opened a pager and blocked the
    terminal; the AI then switched to `git --no-pager` in later commands.
+
+## 2026-12-12 · Final technical review, Market listing and documentation (team member 1: Gizem Örnek)
+
+**Tool:** Claude Code (Anthropic) in the Claude desktop app, working in the local
+clone; VibeHub through the VibeHub MCP connector (read-only checks and the Market
+listing only).
+
+| Task | AI output | Human review / decisions |
+|---|---|---|
+| Final technical review | Read-only review of all four releases at `8715762` against the course requirements: code, Docker, configuration, health checks, CI, status rules, demo flow, documentation and this log. Local checks on the isolated test database: Ruff, Pytest (215 passed, 98.83% coverage), Bandit, pip-audit and detect-secrets clean. On VibeHub: `main`, the last successful build and the deployed release (`20261211.2`) are the same commit; pod ready with 0 restarts; `/healthz` and `/readyz` 200 | Gizem gave the requirement list, asked for a report before any fix, and decided which follow-ups to do. The GitHub Actions result for `8715762` was not visible to the AI (private repository) |
+| Market listing | Turkish and English title, tagline, description and tags written from the code and the VibeHub settings, saved as a draft | Gizem reviewed the draft in the Composer and published it herself |
+| Documentation | README: live application and Market page links. This log: verified results for the fourth release and this entry | Shown to Gizem as a diff before any commit; committed only with her approval. Gizem's detailed source code review of the first release is still pending (see the first entry); it is planned for the presentation preparation |
+
+### Mistakes made by the AI (found and fixed)
+
+1. **Dockerfile line continuations lost.** On 2026-12-10 the AI's edit script
+   wrote the two new `RUN` commands of commit `08090ca` as single long lines,
+   because the backslash line continuations were lost. Docker reads them the
+   same way and the image was built and tested as committed; Gizem decided to
+   leave the formatting for the code review.
+2. **Release notes rejected.** On the first deploy (2026-12-10) the AI sent
+   release notes in a shape VibeHub did not accept ("invalid request body"); the
+   deploy was then made without release notes.
+3. **Tests started without checking the database.** In the final review the AI
+   ran Pytest before checking that Docker Desktop, and with it the isolated test
+   database, was running; the run ended with 170 connection errors. After
+   starting Docker Desktop and the test database container, all 215 tests
+   passed. The code was not the cause.

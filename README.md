@@ -5,6 +5,12 @@ a Business Analyst and a QA Analyst share one picture of a project, with
 traceability from **epic → requirement → test case → step → result**.
 Published on VibeHub.
 
+- **Live application:** https://220212012.okan-uni.atptech.services
+- **VibeHub Market page:** https://vibehub-okan-university.atptech.services/market/736bb14d-94e5-4149-ab94-7e645c0b0f5e
+
+The live application has no login: every visitor can view and change the data,
+so use demo data only.
+
 | Read next | What it covers |
 |---|---|
 | [AGENTS.md](AGENTS.md) | Entry point for team members and their AI tools: rules and where things live |
@@ -154,6 +160,10 @@ of this repository with the root `Dockerfile` and listens on port 8080.
    finish and read the build logs. Every `FINDING:` line from the security
    scanners must be fixed (or explicitly deferred) before deploying.
 4. Deploy after approval, then check `/healthz` and `/readyz` on the service URL.
+
+The service is published at https://220212012.okan-uni.atptech.services
+(public web route `/*`, no login). Its Market page is
+https://vibehub-okan-university.atptech.services/market/736bb14d-94e5-4149-ab94-7e645c0b0f5e.
 
 Container details: multi-stage image on a digest-pinned `python:3.12-slim-bookworm`,
 non-root user `65532`, `EXPOSE 8080`, Docker `HEALTHCHECK` on `/healthz`,
